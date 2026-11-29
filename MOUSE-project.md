@@ -28,7 +28,7 @@
 | Primary sources checked; CIBS table | `sources/VERIFIED-SOURCES.md` · `sources/CIBS-CONCORDANCE.md` |
 | System card | `docs/SYSTEM-CARD.md` |
 | Digital Gateway integration (existing / to be built) | `docs/INTEGRATION-DIGITAL-GATEWAY.md` |
-| Pitch annex (team sheet, script, storyboard, Q&A) | `docs/PITCH.md` |
+| Pitch script, slide by slide, and answers to likely questions | `slides/PITCH.md` |
 
 **How to use this doc.** ✅ decided · ⚠️ open · 🔎 to be checked. Open items: [§17](#17-what-remains-to-be-done).
 
