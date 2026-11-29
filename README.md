@@ -14,16 +14,16 @@ Since 1 September 2026, French B2B e-invoicing has given the tax administration 
 
 | What | Result | Where |
 |---|---|---|
-| Reference set (15 injected anomalies) | **15/15 found, 0 false alarms**, in about 0.1 s | [`RAPPORT.md` §3](prototype/out/RAPPORT.md) |
+| Reference set (15 injected anomalies) | **15/15 found, 0 false alarms**, in about 0.1 s | [`REPORT.md` §3](prototype/out/REPORT.md) |
 | Classic review (FEC ↔ VAT return, no flows) | misses **7 of 15** | same |
 | Without our exigibility, coverage and adjustment rules | **154 false alarms** | same (ablations) |
-| Blind set #1, frozen engine V0 | 4/10 at the exact amount | [`RAPPORT.md` §5](prototype/out/RAPPORT.md) |
+| Blind set #1, frozen engine V0 | 4/10 at the exact amount | [`REPORT.md` §5](prototype/out/REPORT.md) |
 | Blind set #2, frozen engine V0.1 | **9/12** at the exact amount, **82 % precision** (Wilson 95 % CI shown) | same |
-| Law → test chain (AI drafts an executable test from a legal text) | real VAT rule: test drafted in 2 min 12 s ; 10 real rules: 10/10, 44/44 cases | [`RAPPORT.md` §5 ter](prototype/out/RAPPORT.md) |
+| Law → test chain (AI drafts an executable test from a legal text) | real VAT rule: test drafted in 2 min 12 s ; 10 real rules: 10/10, 44/44 cases | [`REPORT.md` §5 ter](prototype/out/REPORT.md) |
 | E-invoicing flow in real format | 2,609 UBL 2.1 documents, valid against OASIS XSD **and** the EN 16931 schematron | [`out/ubl/`](prototype/out/ubl/) |
 | Accounting file (FEC) | DGFiP's official tester: structure "appears compliant", 0 error, 0 warning | [`out/test-compta-demat/`](prototype/out/test-compta-demat/PROVENANCE.md) |
 
-**How the blind sets were made.** The engine was frozen first, and its SHA-256 recorded in [`GEL-MOTEUR.txt`](prototype/out/GEL-MOTEUR.txt). Anomalies and traps were then designed by **independent AI agents**: language models run in a separate context, with no access to the code, the tests or the project document. Scoring is strict: a detection counts only if the gap it adds equals the anomaly amount. Set #1 found 4 of 10; the misses were analysed and fixed, which gave V0.1. V0.1 was then frozen again and measured on set #2, built by a new agent with a new seed.
+**How the blind sets were made.** The engine was frozen first, and its SHA-256 recorded in [`FREEZE-REGISTER.txt`](prototype/out/FREEZE-REGISTER.txt). Anomalies and traps were then designed by **independent AI agents**: language models run in a separate context, with no access to the code, the tests or the project document. Scoring is strict: a detection counts only if the gap it adds equals the anomaly amount. Set #1 found 4 of 10; the misses were analysed and fixed, which gave V0.1. V0.1 was then frozen again and measured on set #2, built by a new agent with a new seed.
 
 ## What is real, what is scripted
 
@@ -32,7 +32,7 @@ Since 1 September 2026, French B2B e-invoicing has given the tax administration 
 | Reconciliation engine (mirror VAT return) and 11 VAT tests | **Real**, runs in this repo |
 | FEC, e-invoicing, e-reporting, VAT returns | Real formats, fictitious content |
 | Connector to the approved e-invoicing platform, VIES | Simulated |
-| Dated legal RAG, lawyer screen, consultation, audit file | Not built: scripted in the [demo](demo/index.html) |
+| Dated legal search, lawyer screen, legal opinion, audit file | Not built: scripted screens in the [slides](slides/index.html) |
 
 ## Run it
 
@@ -44,6 +44,7 @@ python prototype/run.py all        # data, robustness (25 seeds), blind sets, re
 ```
 
 Optional:
+- The prototype's French accounting data (entry labels, the FEC itself) stays in French on purpose: it is what a French company produces. Frozen files (`engine*.py`, `evaluate.py`, the `eval10` cases) also keep their original French comments, since changing them would break their recorded SHA-256.
 - `pip install lxml`, then `python prototype/ubl/ubl_roundtrip.py` for the UBL 2.1 round-trip. You also need the OASIS UBL 2.1 XSD in `prototype/ubl/schema/`.
 - `pip install saxonche`, then `python prototype/ubl/en16931_validate.py` for the EN 16931 schematron. Put the CEN validation artefacts in `prototype/ubl/en16931/`.
 
@@ -51,16 +52,16 @@ Optional:
 
 | Path | Content |
 |---|---|
-| [`MOUSE-projet.md`](MOUSE-projet.md) | The full project: problem, solution, data, architecture, evaluation, business, ethics, roadmap |
-| `slides/` | The pitch deck (HTML and PDF) |
-| [`demo/index.html`](demo/index.html) | Motion-design demo, opens in any browser |
+| [`slides/PITCH.md`](slides/PITCH.md) | The 5-minute pitch script (who says what, slide by slide) and answers to likely questions |
+| [`MOUSE-project.md`](MOUSE-project.md) | The full project: problem, solution, data, architecture, evaluation, business, ethics, roadmap |
+| [`slides/`](slides/) | The pitch deck: [`index.html`](slides/index.html) (open in a browser, F for full screen) and [`Mouse-slides.pdf`](slides/Mouse-slides.pdf). Built from the sources in the same folder (`python slides/assemble.py && python slides/build.py --pdf`) |
 | [`prototype/`](prototype/) | Engines (`engine_v0.py` frozen, `engine.py` = V0.1), synthetic data generator, evaluation, blind sets, law → test chain, label classification, UBL |
-| [`prototype/out/RAPPORT.md`](prototype/out/RAPPORT.md) | Full evaluation report with traceability of every anomaly |
-| [`bibliotheque/`](bibliotheque/) | The KPMG VAT test library: one sheet per test, with legal bases (French tax code until 2026, new CIBS code from 2027) |
+| [`prototype/out/REPORT.md`](prototype/out/REPORT.md) | Full evaluation report with traceability of every anomaly |
+| [`vat-test-library/`](vat-test-library/) | The KPMG VAT test library: one sheet per test, with legal bases (French tax code until 2026, new CIBS code from 2027) |
 | [`business/`](business/) | Business case: script and results (client ROI, P&L, break-even) |
-| [`annexes/`](annexes/) | System card, Digital Gateway integration |
-| [`prototype/CONTRAT-DE-DONNEES.md`](prototype/CONTRAT-DE-DONNEES.md) | Data contract |
-| [`revue/`](revue/) | Verified primary sources, CGI → CIBS concordance |
+| [`docs/`](docs/) | System card, Digital Gateway integration |
+| [`prototype/DATA-CONTRACT.md`](prototype/DATA-CONTRACT.md) | Data contract |
+| [`sources/`](sources/) | Verified primary sources, CGI → CIBS concordance |
 
 ## Guardrails
 

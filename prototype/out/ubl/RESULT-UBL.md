@@ -1,0 +1,6 @@
+- **2609 UBL 2.1 documents** generated from Acme's flow (51 credit notes as CreditNote, the others as Invoice).
+- **Validation against the official OASIS UBL 2.1 schema**: 2609 valid out of 2609.
+- **Read-back of the XML files**: 2609 documents out of 2609 identical, field by field, to the original flow.
+- **Engine on the flow read back from UBL**: findings **identical** to those on the CSV flow.
+- Total time: 42.3 s.
+- EN 16931 semantic validation: see below (`en16931_validate.py`). Limits: French profile of the reform not checked; nature and option to pay VAT on debits carried in a note, because the source has no structured field for them; fictitious addresses.

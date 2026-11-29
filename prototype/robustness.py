@@ -1,5 +1,5 @@
-"""Robustesse : 20 jeux générés avec des graines différentes (profil industrie) + 5 jeux d'un profil
-prestataire de services. Résultats en moyenne ± écart-type, par mode."""
+"""Robustness: 20 sets generated with different seeds (manufacturing profile, "industrie") + 5 sets of a
+service-provider profile ("services"). Results as mean ± standard deviation, per mode."""
 import json
 import os
 import statistics as st
@@ -16,7 +16,7 @@ RUNS = [("industrie", s) for s in range(1, 21)] + [("services", s) for s in rang
 def main():
     rows = []
     for profile, seed in RUNS:
-        out = HERE / "out" / "robustesse" / f"{profile}-{seed}"
+        out = HERE / "out" / "robustness" / f"{profile}-{seed}"
         env = dict(os.environ, MOUSE_SEED=str(seed), MOUSE_OUT=str(out), MOUSE_PROFILE=profile, PYTHONIOENCODING="utf-8")
         subprocess.run([sys.executable, str(HERE / "generate.py")], env=env, check=True, capture_output=True)
         res, _, _ = evaluate.evaluate(out)
@@ -35,11 +35,11 @@ def main():
                     missed[m] = missed.get(m, 0) + 1
             summary[f"{profile} | {mode}"] = dict(n=len(rs), recall=agg("recall"), precision=agg("precision"),
                                                   f1=agg("f1"), fp=agg("fp"), missed_counts=missed)
-    (HERE / "out" / "robustesse.json").write_text(json.dumps(dict(rows=rows, summary=summary), ensure_ascii=False, indent=1),
+    (HERE / "out" / "robustness.json").write_text(json.dumps(dict(rows=rows, summary=summary), ensure_ascii=False, indent=1),
                                                  encoding="utf-8")
     for k, v in summary.items():
-        print(f"{k[:70]:70s} n={v['n']:2d} rappel {v['recall'][0]:.1%}±{v['recall'][1]:.1%} "
-              f"précision {v['precision'][0]:.1%}±{v['precision'][1]:.1%} FP {v['fp'][0]:.1f} manquées {v['missed_counts']}")
+        print(f"{k[:70]:70s} n={v['n']:2d} recall {v['recall'][0]:.1%}±{v['recall'][1]:.1%} "
+              f"precision {v['precision'][0]:.1%}±{v['precision'][1]:.1%} FP {v['fp'][0]:.1f} missed {v['missed_counts']}")
 
 
 if __name__ == "__main__":

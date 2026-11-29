@@ -1,0 +1,4 @@
+- Official EN 16931 schematron (UBL), file `EN16931-UBL-validation.xslt`: **2609 documents without a fatal error out of 2609**.
+- Fatal errors per rule: none.
+- Warnings per rule: none.
+- History: a first run gave 0 compliant documents out of 200 (rules BR-08 and BR-10: postal addresses; BR-S-02: seller VAT number). The UBL generator was completed (addresses, VAT number computed from the SIREN), then the validation was run again on the whole flow.

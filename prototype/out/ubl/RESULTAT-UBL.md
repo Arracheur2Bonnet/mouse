@@ -1,6 +1,0 @@
-- **2609 documents UBL 2.1** générés à partir du flux d'Acme (51 avoirs en CreditNote, les autres en Invoice).
-- **Validation contre le schéma officiel OASIS UBL 2.1** : 2609 valides sur 2609.
-- **Relecture des XML** : 2609 documents sur 2609 identiques, champ par champ, au flux d'origine.
-- **Moteur sur le flux relu depuis l'UBL** : constats **identiques** à ceux du flux CSV.
-- Durée totale : 64.6 s.
-- Validation sémantique EN 16931 : voir ci-dessous (`en16931_validate.py`). Limites : profil français de la réforme non vérifié ; nature et option pour les débits portées en note faute de champ structuré dans la source ; adresses fictives.

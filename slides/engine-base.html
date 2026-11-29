@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse · KPMG Hackathon</title>
+<!--
+  Deck engine (from the team's earlier deck): 1920 × 1080 stage, pixel-art canvas generators, navigation, counters,
+  speaker notes (N), full screen (F). The Mouse slides are in _slides.html; assemble.py builds deck.src.html,
+  build.py inlines the fonts into index.html and can export the PDF.
+-->
+<style>
+/*FONTS*/
+</style>
+<style>
+/* ───────────────────────── 1. Tokens ───────────────────────── */
+:root{
+  --navy:#00338D; --cobalt:#005EB8; --mid:#0091DA; --sky:#00A3E0; --pale:#BFE6F7; --ice:#EAF6FC;
+  --white:#FBFCFE; --ink:#0B1A3A; --pink:#E8458B;
+  --mute-d:rgba(11,26,58,.62); --mute-l:rgba(251,252,254,.7);
+  --f-display:Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --f-black:'Arial Black', Arial, sans-serif;
+  --f-mono:'JetBrains Mono', Consolas, monospace;
+  --f-pixel:'Silkscreen', 'Courier New', monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06122b}
+body{font-family:var(--f-display);-webkit-font-smoothing:antialiased;cursor:none;user-select:none}
+body.native-cursor{cursor:default}
+
+/* ───────────────────────── 2. 16:9 stage ───────────────────────── */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--white)}
+.slide{position:absolute;inset:0;visibility:hidden;background:var(--bg);color:var(--fg);overflow:hidden}
+.slide.is-active{visibility:visible}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px}
+.abs{position:absolute}
+
+/* ───────────────────────── 3. Themes ───────────────────────── */
+.t-white{--bg:var(--white);--fg:var(--ink);--head:var(--navy);--mute:var(--mute-d);--grid:rgba(0,51,141,.045);--accent:var(--mid);--line:var(--navy);--card:#fff}
+.t-navy {--bg:var(--navy);--fg:var(--white);--head:var(--white);--mute:var(--mute-l);--grid:rgba(251,252,254,.05);--accent:var(--sky);--line:var(--pale);--card:var(--navy)}
+
+/* ───────────────────────── 4. Typography ───────────────────────── */
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.kicker b{color:var(--accent);font-weight:700}
+.h-xxl{font-family:var(--f-black);font-weight:900;font-size:250px;line-height:.86;letter-spacing:-.04em;color:var(--head)}
+.h-xl {font-family:var(--f-black);font-weight:900;font-size:150px;line-height:.9;letter-spacing:-.035em;color:var(--head)}
+.h-l  {font-weight:700;font-size:70px;line-height:1.02;letter-spacing:-.025em;color:var(--head)}
+.h-m  {font-weight:700;font-size:46px;line-height:1.08;letter-spacing:-.015em;color:var(--head)}
+.lead {font-size:32px;line-height:1.3;color:var(--fg)}
+.body {font-size:26px;line-height:1.38;color:var(--fg)}
+.small{font-size:22px;line-height:1.4;color:var(--mute)}
+.src  {font-family:var(--f-mono);font-size:18px;line-height:1.45;color:var(--mute)}
+.px-font{font-family:var(--f-pixel);font-weight:400;letter-spacing:0}
+em{font-style:normal;color:var(--accent)}
+
+/* titles and subtitles in the same place on every slide */
+.ttl{left:120px;top:92px;width:1680px}
+.sub{left:120px;top:262px;width:1560px;font-size:28px;line-height:1.35;color:var(--mute)}
+
+/* ───────────────────────── 5. Entry animations ───────────────────────── */
+.is-active [data-a]{animation-duration:1s;animation-fill-mode:both;animation-timing-function:var(--ease);
+  animation-delay:calc(var(--d,0) * 1ms + 140ms)}
+.is-active [data-a="rise"]{animation-name:a-rise}
+.is-active [data-a="fade"]{animation-name:a-fade}
+.is-active [data-a="wipe"]{animation-name:a-wipe;animation-timing-function:steps(14,end);animation-duration:.7s}
+.is-active [data-a="pop"] {animation-name:a-pop;animation-timing-function:steps(5,end);animation-duration:.45s}
+.is-active [data-a="left"]{animation-name:a-left}
+@keyframes a-rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes a-fade{from{opacity:0}to{opacity:1}}
+@keyframes a-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes a-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes a-left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+
+/* titles split into words */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .1em;margin-bottom:-.1em}
+.wi{display:inline-block;will-change:transform}
+.is-active .wi{animation:a-word 1.05s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms + var(--wi) * 62ms + 160ms)}
+@keyframes a-word{from{transform:translateY(108%) skewY(4deg)}to{transform:none}}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.floaty{animation:floaty 6s ease-in-out infinite}
+
+/* ───────────────────────── 6. Components ───────────────────────── */
+canvas.px{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.depth{transform:translate3d(calc(var(--mx,0) * var(--z,0) * 1px),calc(var(--my,0) * var(--z,0) * 1px),0);will-change:transform}
+
+/* footer: logo, team, page number */
+.foot{position:absolute;left:120px;right:120px;bottom:58px;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:18px;color:var(--mute);z-index:5}
+.foot .l{display:flex;align-items:center;gap:22px}
+.foot .num{font-family:var(--f-pixel);font-size:20px;letter-spacing:.05em}
+.kpmg{display:inline-flex;flex-direction:column;align-items:center;gap:2px;color:var(--head);line-height:1}
+.kpmg .bx{display:flex;gap:2px}
+.kpmg .bx i{display:block;width:12px;height:11px;border:2px solid currentColor}
+.kpmg b{font:italic 900 24px/1 var(--f-black);letter-spacing:.01em}
+
+/* progress bar */
+#progress{position:absolute;left:120px;right:120px;bottom:30px;height:10px;display:flex;gap:6px;z-index:60}
+#progress .seg{flex:1;background:var(--seg-off);transition:background .35s, transform .18s;transform-origin:bottom;position:relative}
+#progress .seg.done{background:var(--seg-on)}
+#progress .seg.cur{background:var(--seg-cur)}
+#progress .seg:hover{transform:scaleY(2.2)}
+#progress .seg::after{content:attr(data-t);position:absolute;bottom:22px;left:50%;transform:translateX(-50%) scaleY(.4545);transform-origin:bottom;white-space:nowrap;
+  font-family:var(--f-mono);font-size:15px;padding:6px 9px;background:var(--ink);color:var(--white);opacity:0;pointer-events:none;transition:opacity .15s}
+#progress .seg:hover::after{opacity:1}
+#stage[data-theme="white"]{--seg-off:rgba(0,51,141,.12);--seg-on:var(--navy);--seg-cur:var(--sky)}
+#stage[data-theme="navy"] {--seg-off:rgba(251,252,254,.18);--seg-on:var(--white);--seg-cur:var(--sky)}
+#stage[data-cur="1"] #progress{opacity:0}
+
+/* pixel transition */
+#wipe{position:absolute;inset:0;width:100%;height:100%;z-index:80;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* cursor */
+#cursor{position:fixed;left:0;top:0;width:18px;height:18px;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:999;
+  transition:width .18s var(--ease),height .18s var(--ease),opacity .4s;margin:-9px 0 0 -9px}
+#cursor.big{width:46px;height:46px;margin:-23px 0 0 -23px}
+#cursor.idle{opacity:0}
+
+/* help */
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;color:#fff;background:#06122b;padding:9px 14px;z-index:998;transition:opacity .8s;opacity:.92}
+#hint.gone{opacity:0}
+
+/* speaker notes (N key) */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(6,18,43,.94);color:#EAF6FC;z-index:997;
+  font:16px/1.5 var(--f-display);padding:16px 28px 20px;display:none;border-top:4px solid var(--sky)}
+body.show-notes #notes{display:block}
+#notes .hd{display:flex;gap:26px;font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#7fd3f2;margin-bottom:8px}
+#notes .hd b{color:#fff}
+#notes .nt{max-width:1100px;white-space:pre-line}
+
+/* cards */
+.card{background:var(--card);border:3px solid var(--line);transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+.card:hover{transform:translate(-8px,-8px);box-shadow:8px 8px 0 var(--line)}
+.bar-top{border-top:12px solid var(--navy)}
+.t-navy .bar-top{border-top-color:var(--sky)}
+
+/* pixel meters */
+.meter{display:flex;gap:4px}
+.meter i{display:block;width:18px;height:18px;background:var(--navy)}
+.meter i.off{background:transparent;outline:3px solid var(--pale);outline-offset:-3px}
+.is-active .meter i{animation:a-pop .35s steps(4,end) both;animation-delay:calc(var(--k) * 45ms + 700ms)}
+
+/* slide conclusion banner */
+.band{background:var(--navy);color:var(--white);padding:22px 30px;font-size:26px;line-height:1.35}
+.band b{color:var(--sky)}
+.band .mono{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:#9fdcf3;margin-right:18px}
+
+/* yes / partly / no marks (the word is always written next to them) */
+.mk{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:21px}
+.mk i{display:block;width:20px;height:20px;border:3px solid var(--navy)}
+.mk.y i{background:var(--navy)}
+.mk.p i{background:linear-gradient(90deg,var(--navy) 50%,transparent 50%)}
+.mk.n{color:var(--mute)}
+.mk.n i{border-color:rgba(0,51,141,.3)}
+/*ENGINE-SPLIT*/
+<script>
+(() => {
+'use strict';
+const W = 1920, H = 1080;
+const reduced = false;
+const C = { P:'#BFE6F7', S:'#00A3E0', M:'#0091DA', B:'#005EB8', N:'#00338D', K:'#0B1A3A', W:'#FBFCFE', R:'#E8458B',
+            G:'#D5DEEC', g:'#AEBBD3', p:'#F4A6C0' };
+const BAND = [C.P, C.S, C.M, C.B, C.N];
+
+/* ── utilities ── */
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ═════════ Pixel-art generators ═════════
+   Chaque générateur renvoie { w, h, cells:[{x,y,c,d}], idle?(ctx,t) } ; d = délai d'apparition (ms). */
+const GEN = {
+  /* the logo: a mouse head in big pixels, with colour bands by row */
+  logo(ds) {
+    const m = ['.XXXX........XXXX.',
+               'XXXXXX......XXXXXX',
+               'XXppXX......XXppXX',
+               'XXppXXXXXXXXXXppXX',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXWEXXXXXXWEXXX.',
+               '.XXXEEXXXXXXEEXXX.',
+               '.XXpXXXXXXXXXXpXX.',
+               '..XXXXXXNNXXXXXX..',
+               '...XXXXXXXXXXXX...',
+               '.....XXXXXXXX.....'];
+    const pal = ds.light ? [C.W, C.P, C.S, C.M] : [C.S, C.M, C.B, C.N], rows = m.length, cells = [];
+    const band = y => pal[Math.min(pal.length - 1, Math.floor(y / rows * pal.length))];
+    const col = (ch, y) => ch === 'X' ? band(y) : ch === 'E' ? C.K : ch === 'W' ? C.W : ch === 'N' ? C.R : C.p;
+    m.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') cells.push({ x, y, c: col(ch, y), d: y * 60 + Math.abs(x - 8.5) * 25 }); }));
+    const R = rng(77), tw = cells.filter(c => m[c.y][c.x] === 'X').filter(() => R() < .12).map(c => ({ ...c, ph: R() * 6.28 }));
+    const idle = (ctx, t) => {
+      if ((t % 3600) < 170) { ctx.fillStyle = band(7); [4, 5, 12, 13].forEach(x => ctx.fillRect(x, 7, 1, 1)); }
+      ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .003 + c.ph) > .9) ctx.fillRect(c.x, c.y, 1, 1);
+    };
+    return { w: m[0].length, h: rows, cells, idle };
+  },
+
+  /* the mouse in profile: filled ellipses, computed outline, blinking eye */
+  mouse(ds) {
+    const w = 60, h = 41, R = rng(5), cells = [];
+    const E = (cx, cy, rx, ry) => (x, y) => ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1;
+    const body = E(24, 28, 15, 10), head = E(40, 22, 10, 8.5), snout = E(48, 25, 6.5, 4.6);
+    const earA = E(34, 12, 6, 6.6), earB = E(44, 11, 5.6, 6.2), inA = E(34, 12.6, 3.4, 4.2), inB = E(44, 11.6, 3, 3.8);
+    const footA = E(16, 37.5, 3.6, 2.2), footB = E(31, 37.5, 3.6, 2.2);
+    const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h &&
+      (body(x, y) || head(x, y) || snout(x, y) || earA(x, y) || earB(x, y) || footA(x, y) || footB(x, y));
+    const OUT = ds.outline || C.N;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!inside(x, y)) continue;
+      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      let c = edge ? OUT : (inA(x, y) || inB(x, y)) ? C.p : (body(x, y) && y > 31 && !head(x, y)) ? C.g : C.G;
+      cells.push({ x, y, c, d: x * 14 + R() * 90 });
+    }
+    // tail
+    for (let x = 9; x >= 0; x--) cells.push({ x, y: 30 + Math.round(3 * Math.sin((9 - x) / 2.4)), c: OUT, d: 40 + (9 - x) * 25 });
+    // eye, nose, whiskers
+    const eye = [[44, 19], [45, 19], [44, 20], [45, 20]];
+    eye.forEach(([x, y]) => cells.push({ x, y, c: C.K, d: 900 }));
+    cells.push({ x: 45, y: 19, c: C.W, d: 950 });
+    [[53, 24], [54, 24], [53, 25], [54, 25]].forEach(([x, y]) => cells.push({ x, y, c: C.R, d: 950 }));
+    const wh = [[56, 23], [57, 23], [58, 22], [56, 27], [57, 27], [58, 28]];
+    wh.forEach(([x, y]) => cells.push({ x, y, c: C.g, d: 1000 }));
+    const idle = (ctx, t) => {
+      if ((t % 3400) < 160) { ctx.fillStyle = C.G; eye.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1)); ctx.fillStyle = C.K; ctx.fillRect(44, 20, 2, 1); }
+      if (Math.sin(t * .006) > .7) { ctx.clearRect(58, 22, 1, 1); ctx.fillStyle = C.g; ctx.fillRect(58, 23, 1, 1); }
+    };
+    return { w, h, cells, idle };
+  },
+
+  /* radar: rings, cross, sweep, echoes that light up */
+  radar(ds) {
+    const S = 64, c = 31.5, cells = [];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const d = Math.hypot(x + .5 - c - .5, y + .5 - c - .5);
+      if ([10, 20, 30].some(r => Math.abs(d - r) < .55)) cells.push({ x, y, c: d > 29 ? C.M : C.P, d: d * 22 });
+      else if ((x === 32 || y === 32) && d < 30 && (x + y) % 2 === 0) cells.push({ x, y, c: C.P, d: 300 + d * 10 });
+    }
+    for (let y = 31; y <= 33; y++) for (let x = 31; x <= 33; x++) cells.push({ x, y, c: C.N, d: 0 });
+    const blips = [[46, 17], [19, 41], [49, 44], [14, 22], [36, 52]].map(([x, y]) => ({ x, y, a: Math.atan2(y - 32, x - 32) }));
+    const idle = (ctx, t) => {
+      const a = (t * .0016) % (Math.PI * 2);
+      for (let k = 7; k >= 0; k--) {
+        const ang = a - k * .055; ctx.fillStyle = k === 0 ? C.N : k < 3 ? C.M : C.P;
+        for (let r = 2; r < 30; r += .6) ctx.fillRect(Math.round(32 + r * Math.cos(ang)), Math.round(32 + r * Math.sin(ang)), 1, 1);
+      }
+      for (const b of blips) {
+        let diff = a - b.a; diff = ((diff % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        if (diff < 1.6) { ctx.fillStyle = C.R; const s = diff < .7 ? 2 : 1; ctx.fillRect(b.x, b.y, s, s); }
+      }
+    };
+    return { w: S, h: S, cells, idle };
+  },
+
+  /* stepped bands, from light blue to KPMG blue */
+  bands(ds) {
+    const Wd = +ds.w || 96, Hd = +ds.h || 5, R = rng(3), cells = [];
+    const pal = Hd === 5 ? BAND : BAND.slice(1);
+    for (let x = 0; x < Wd; x++) {
+      const k = x / Wd;
+      let hx = k < .28 ? Hd : Math.round(Hd * (1 - (k - .28) / .72) ** .9 + (R() - .5) * 1.6);
+      hx = Math.max(0, Math.min(Hd, hx));
+      for (let y = Hd - hx; y < Hd; y++) cells.push({ x, y, c: pal[y], d: x * 9 + (Hd - y) * 30 });
+      if (hx < Hd - 1 && R() < .14) cells.push({ x, y: Hd - hx - 2, c: pal[Hd - hx - 2], d: x * 9 + 200 });
+    }
+    const R2 = rng(17), tw = cells.filter(() => R2() < .05).map(c => ({ ...c, ph: R2() * 6.28 }));
+    const idle = (ctx, t) => { ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .003 + c.ph) > .85) ctx.fillRect(c.x, c.y, 1, 1); };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* 100 audits, N of them selected; a target moves from one to the next */
+  grid100(ds) {
+    const on = +ds.on || 54, R = rng(23), cells = [], Wd = 39;
+    const order = [...Array(100).keys()].sort(() => R() - .5);
+    const lit = new Set(order.slice(0, on));
+    order.forEach((i, k) => {
+      const gx = (i % 10) * 4, gy = Math.floor(i / 10) * 4, c = lit.has(i) ? C.N : C.P;
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) cells.push({ x: gx + x, y: gy + y, c, d: 200 + k * 13 });
+    });
+    const targets = order.slice(0, on);
+    const idle = (ctx, t) => {
+      const i = targets[Math.floor(t / 1100) % targets.length], gx = (i % 10) * 4, gy = Math.floor(i / 10) * 4;
+      ctx.fillStyle = C.S; ctx.fillRect(gx - 1, gy - 1, 5, 5); ctx.fillStyle = C.R; ctx.fillRect(gx, gy, 3, 3);
+    };
+    return { w: Wd, h: Wd, cells, idle };
+  },
+
+  /* half-circle gauge, filled up to the score */
+  gauge(ds) {
+    const score = +ds.score || .7, Wd = 61, Hd = 33, cx = 30.5, cy = 31.5, cells = [];
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+      const X = x + .5, Y = y + .5, d = Math.hypot(X - cx, Y - cy);
+      if (d < 20 || d > 29 || Y > cy) continue;
+      const f = 1 - Math.atan2(cy - Y, X - cx) / Math.PI;
+      if ((f * 20) % 1 < .1) continue;
+      const reached = f <= score;
+      cells.push({ x, y, c: reached ? (f < .4 ? C.S : f < .66 ? C.B : C.R) : C.P, d: reached ? 300 + f * 1500 : 100 });
+    }
+    const a = Math.PI * (1 - score);
+    for (let r = 0; r < 17; r += .5) cells.push({ x: Math.floor(cx + r * Math.cos(a)), y: Math.floor(cy - r * Math.sin(a)), c: C.N, d: 300 + score * 1500 });
+    for (let y = 29; y <= 32; y++) for (let x = 28; x <= 32; x++) cells.push({ x, y, c: C.N, d: 300 });
+    const tip = { x: Math.floor(cx + 17 * Math.cos(a)), y: Math.floor(cy - 17 * Math.sin(a)) };
+    const idle = (ctx, t) => { if (Math.sin(t * .006) > 0) { ctx.fillStyle = C.R; ctx.fillRect(tip.x, tip.y, 2, 2); } };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* data pipe: packets move from left to right */
+  pipe(ds) {
+    const Wd = +ds.w || 130, Hd = 3, cells = [];
+    for (let x = 0; x < Wd; x++) if (x % 3 !== 2) cells.push({ x, y: 1, c: C.P, d: x * 6 });
+    const idle = (ctx, t) => {
+      for (let k = 0; k < 7; k++) {
+        const x = Math.floor((t * .018 + k * Wd / 7) % Wd);
+        ctx.fillStyle = C.S; ctx.fillRect(x - 2, 1, 2, 1); ctx.fillStyle = C.N; ctx.fillRect(x, 0, 2, 3);
+      }
+    };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* recurring revenue: rising stacked bars */
+  mrr(ds) {
+    const Wd = 84, Hd = 10, cells = [];
+    for (let k = 0; k < 14; k++) {
+      const hk = Math.min(Hd, Math.round(1 + k * .62)), x0 = k * 6;
+      for (let j = 0; j < hk; j++) {
+        const y = Hd - 1 - j, share = j / Math.max(1, hk - 1);
+        const c = share < .55 ? C.N : share < .8 ? C.M : C.S;
+        for (let x = x0; x < x0 + 4; x++) cells.push({ x, y, c, d: 300 + k * 80 + j * 25 });
+      }
+    }
+    const idle = (ctx, t) => { if (Math.sin(t * .005) > 0) { ctx.fillStyle = C.R; ctx.fillRect(78, 0, 4, 1); } };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* roadmap: the mouse runs along the track and lights the milestones */
+  track(ds) {
+    const Wd = 168, Hd = 14, cells = [], ms = [2, 45, 87, 130];
+    for (let x = 0; x < Wd; x++) if (x % 3 !== 2) cells.push({ x, y: 10, c: C.P, d: x * 7 });
+    ms.forEach((m, i) => { for (let y = 8; y <= 12; y++) for (let x = m; x < m + 5; x++) cells.push({ x, y, c: C.N, d: 300 + i * 150 }); });
+    const mini = ['.....NN...', '....NGGN..', '..NNGGGGKN', 'NNGGGGGGGR', '..NNNNNNN.'];
+    const idle = (ctx, t) => {
+      const x0 = Math.floor((t * .02) % (Wd + 12)) - 12;
+      ms.forEach(m => { if (x0 + 8 > m) { ctx.fillStyle = C.S; ctx.fillRect(m + 1, 9, 3, 3); } });
+      mini.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { ctx.fillStyle = C[ch]; ctx.fillRect(x0 + x, 3 + y, 1, 1); } }));
+      ctx.fillStyle = C.N; if (Math.floor(t / 120) % 2) ctx.fillRect(x0 + 3, 8, 1, 1); else ctx.fillRect(x0 + 6, 8, 1, 1);
+    };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* small hand-drawn icons */
+  icon(ds) {
+    const maps = {
+      doc:   ['..NNNNNNN...','..N.....NN..','..N.SSS..N..','BBBBBBB..N..','B.....BB.N..','B.MMM..B.N..','B......B.N..','B.MMMM.BNN..','B......B....','BBBBBBBB....'],
+      clock: ['...NNNNN....','..N.....N...','.N...S...N..','.N...S...N..','.N...SSS.N..','.N.......N..','..N.....N...','...NNNNN....','............','MMMMMMMMMMMM'],
+      mail:  ['NNNNNNNNNNNN','NN........NN','N.N......N.N','N..N....N..N','N...NRRN...N','N....RR....N','N..........N','NNNNNNNNNNNN','............','............'],
+      shield:['.NNNNNNNNNN.','.N........N.','.N...SS...N.','.N..S..S..N.','.N..SSSS..N.','..N.SSSS.N..','...N....N...','....N..N....','.....NN.....','............'],
+      warn:  ['.....RR.....','....R..R....','....R..R....','...R.NN.R...','...R.NN.R...','..R..NN..R..','..R......R..','.R...NN...R.','RRRRRRRRRRRR','............'],
+      target:['...NNNNNN...','..N......N..','.N..SSSS..N.','.N.S....S.N.','.N.S.RR.S.N.','.N.S.RR.S.N.','.N.S....S.N.','.N..SSSS..N.','..N......N..','...NNNNNN...'],
+      search:['..NNNN......','.N....N.....','N..SS..N....','N.S....N....','N......N....','.N....N.....','..NNNNNN....','.......NN...','........NN..','.........NN.'],
+      check: ['............','..........SS','.........SS.','........SS..','SS.....SS...','.SS...SS....','..SS.SS.....','...SSS......','....S.......','............'],
+      bars:  ['..........NN','..........NN','......MM..NN','......MM..NN','..SS..MM..NN','..SS..MM..NN','..SS..MM..NN','..SS..MM..NN','NNNNNNNNNNNN','............'],
+      tag:   ['.......NNNN.','......N...N.','.....N..S.N.','....N.....N.','...N.....N..','..N.....N...','.N.....N....','N.....N.....','.N...N......','..NNN.......'],
+      gavel: ['....MMMM....','...MMMMMM...','....MMMM.N..','.........N..','........N...','.......N....','......N.....','..NNNNNN....','.NNNNNNNN...','............'],
+      lock:  ['...NNNNNN...','..N......N..','..N......N..','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSSSKKSSSS.','.SSSSKKSSSS.','.SSSSSSSSSS.','.SSSSSSSSSS.','............'],
+      person:['....NNNN....','...N....N...','...N....N...','....NNNN....','............','..MMMMMMMM..','.MMMMMMMMMM.','.MMMMMMMMMM.','.MMMMMMMMMM.','............'],
+    };
+    const m = maps[ds.icon] || maps.doc, cells = [];
+    const map = ch => ds.light && ch === 'N' ? C.P : (ch === 'M' && ds.tint) ? C[ds.tint] : C[ch];
+    m.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') cells.push({ x, y, c: map(ch), d: (x + y) * 40 + 300 }); }));
+    const R = rng(ds.icon.length * 31), tw = cells.filter(c => c.c !== C.N).filter(() => R() < .3).map(c => ({ ...c, ph: R() * 6.28 }));
+    const idle = (ctx, t) => { ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .004 + c.ph) > .75) ctx.fillRect(c.x, c.y, 1, 1); };
+    return { w: m[0].length, h: m.length, cells, idle };
+  },
+};
+
+/* Speed of idle animation loops once the scene is drawn (1 = normal). */
+const IDLE_SPEED = { logo: 1, icon: .4, bands: .5, radar: 1, grid100: 1, pipe: .8, track: .8, mouse: 1, gauge: .6, mrr: .6 };
+
+/* ═════════ Canvas pixel ═════════ */
+class PX {
+  constructor(cv) {
+    this.cv = cv; this.g = GEN[cv.dataset.px](cv.dataset, cv); this.k = IDLE_SPEED[cv.dataset.px] || 1;
+    cv.width = this.g.w; cv.height = this.g.h;
+    if (!cv.style.height) cv.style.height = (parseFloat(cv.style.width) * this.g.h / this.g.w) + 'px';
+    this.ctx = cv.getContext('2d'); this.maxD = Math.max(0, ...this.g.cells.map(c => c.d)); this.cache = null;
+  }
+  start(delay = 0) { this.t0 = performance.now() + delay; this.on = true; }
+  stop() { this.on = false; this.ctx.clearRect(0, 0, this.g.w, this.g.h); }
+  frame(now) {
+    if (!this.on) return;
+    const t = reduced ? 1e9 : now - this.t0, ctx = this.ctx;
+    ctx.clearRect(0, 0, this.g.w, this.g.h);
+    if (t >= this.maxD) {
+      if (!this.cache) {
+        this.cache = document.createElement('canvas'); this.cache.width = this.g.w; this.cache.height = this.g.h;
+        const c2 = this.cache.getContext('2d'); for (const c of this.g.cells) { c2.fillStyle = c.c; c2.fillRect(c.x, c.y, 1, 1); }
+      }
+      ctx.drawImage(this.cache, 0, 0);
+      if (this.g.idle && !reduced) this.g.idle(ctx, (t - this.maxD) * this.k);
+    } else {
+      for (const c of this.g.cells) if (c.d <= t) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 1, 1); }
+    }
+  }
+}
+
+/* ═════════ DOM setup ═════════ */
+const stage = document.getElementById('stage');
+const slides = $$('.slide', stage);
+const N = slides.length;
+
+// titles split into words
+$$('[data-split]').forEach(el => {
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+        const w = document.createElement('span'), wi = document.createElement('span');
+        w.className = 'w'; wi.className = 'wi'; wi.style.setProperty('--wi', i++); wi.textContent = p;
+        w.appendChild(wi); frag.appendChild(w);
+      });
+      node.replaceChild(frag, ch);
+    } else if (ch.nodeType === 1 && ch.tagName !== 'BR') walk(ch);
+  });
+  walk(el);
+});
+
+// meters
+$$('.meter').forEach(m => {
+  const n = +m.dataset.cells, on = +m.dataset.on;
+  for (let k = 0; k < n; k++) { const i = document.createElement('i'); if (k >= on) i.className = 'off'; i.style.setProperty('--k', k); m.appendChild(i); }
+});
+
+// footer: logo, team, page number
+slides.forEach((s, i) => {
+  s.insertAdjacentHTML('beforeend',
+    `<div class="foot"><span class="l"><canvas class="px" data-px="logo" ${s.classList.contains('t-navy') ? 'data-light="1"' : ''} style="width:54px"></canvas><span class="kpmg"><span class="bx"><i></i><i></i><i></i><i></i></span><b>KPMG</b></span>Team 01 · Topic 02 · KPMG Lawyers</span>` +
+    `<span class="num">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div>`);
+});
+
+// progress bar
+const prog = document.getElementById('progress');
+slides.forEach((s, i) => {
+  const b = document.createElement('div'); b.className = 'seg'; b.dataset.t = `${i + 1} · ${s.dataset.title || ''}`;
+  b.addEventListener('click', e => { e.stopPropagation(); go(i); }); prog.appendChild(b);
+});
+const segs = $$('.seg', prog);
+
+// canvas pixel
+const pxBySlide = slides.map(s => $$('canvas[data-px]', s).map(cv => new PX(cv)));
+
+/* ═════════ Scaling ═════════ */
+const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${k})`; };
+addEventListener('resize', fit); fit();
+
+/* ═════════ Counters ═════════ */
+function counters(s) {
+  $$('[data-count]', s).forEach(el => {
+    const to = +el.dataset.count, dec = +(el.dataset.dec || 0), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+    const fmt = v => pre + v.toFixed(dec) + suf;
+    if (reduced) { el.textContent = fmt(to); return; }
+    const t0 = performance.now() + 650, dur = 1300; el.textContent = fmt(0);
+    const tick = now => {
+      const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = fmt(Math.round(to * e * 10 ** dec) / 10 ** dec);
+      if (k < 1 && s.classList.contains('is-active')) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ═════════ Pixel transition ═════════ */
+const wipe = document.getElementById('wipe'), wctx = wipe.getContext('2d');
+const GW = 48, GH = 27; wipe.width = GW; wipe.height = GH;
+function transition(dir, mid, done) {
+  if (reduced) { mid(); done(); return; }
+  const R = rng((Math.random() * 1e9) | 0), cells = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const p = dir > 0 ? x / GW : 1 - x / GW;
+    cells.push({ x, y, t: p * .68 + R() * .32, c: R() < .1 ? C.W : BAND[Math.floor(y / GH * 5)] });
+  }
+  const T = 330; let t0 = performance.now(), phase = 0;
+  const step = now => {
+    const p = (now - t0) / T; wctx.clearRect(0, 0, GW, GH);
+    for (const c of cells) if (phase === 0 ? c.t < p : c.t >= p) { wctx.fillStyle = c.c; wctx.fillRect(c.x, c.y, 1, 1); }
+    if (p >= 1) {
+      if (phase === 0) { phase = 1; t0 = now; mid(); }
+      else { wctx.clearRect(0, 0, GW, GH); done(); return; }
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ═════════ Speaker notes + timer ═════════ */
+const notes = document.getElementById('notes');
+let tStart = null;
+function showNotes() {
+  const s = slides[cur];
+  notes.querySelector('.sn').textContent = `${cur + 1} / ${N} · ${s.dataset.title || ''}`;
+  notes.querySelector('.tm').textContent = s.dataset.time || '—';
+  notes.querySelector('.nt').textContent = (s.dataset.notes || '').replace(/^\s+/gm, '');
+}
+
+/* ═════════ Navigation ═════════ */
+let cur = -1, busy = false;
+function activate(n) {
+  if (cur >= 0) { slides[cur].classList.remove('is-active'); pxBySlide[cur].forEach(p => p.stop()); }
+  cur = n; const s = slides[n];
+  void s.offsetWidth;                         // restarts the CSS animations
+  s.classList.add('is-active');
+  stage.dataset.theme = s.classList.contains('t-navy') ? 'navy' : 'white';
+  pxBySlide[n].forEach((p, i) => p.start(180 + i * 120));
+  counters(s);
+  segs.forEach((g, i) => { g.classList.toggle('done', i < n); g.classList.toggle('cur', i === n); });
+  stage.dataset.cur = n + 1;
+  history.replaceState(null, '', '#' + (n + 1));
+  showNotes();
+}
+function go(n) {
+  n = Math.max(0, Math.min(N - 1, n));
+  if (busy || n === cur) return;
+  if (tStart === null) tStart = performance.now();
+  busy = true;
+  transition(n > cur ? 1 : -1, () => activate(n), () => { busy = false; });
+}
+const next = () => go(cur + 1), prev = () => go(cur - 1);
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(N - 1);
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+  else if (k === 'c' || k === 'C') document.body.classList.toggle('native-cursor');
+  else if (k === 'r' || k === 'R') tStart = performance.now();
+});
+stage.addEventListener('click', e => {
+  if (e.target.closest('a,button,.seg')) return;
+  (e.clientX < innerWidth * .28 ? prev : next)();
+});
+let wheelLock = 0;
+addEventListener('wheel', e => {
+  const now = performance.now(); if (now < wheelLock || Math.abs(e.deltaY) < 25) return;
+  wheelLock = now + 850; (e.deltaY > 0 ? next : prev)();
+}, { passive: true });
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+});
+
+/* ═════════ Cursor, parallax, main loop ═════════ */
+const cursor = document.getElementById('cursor'), elapsed = notes.querySelector('.el');
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, pmx = 0, pmy = 0, idleT;
+addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY; cursor.classList.remove('idle');
+  clearTimeout(idleT); idleT = setTimeout(() => cursor.classList.add('idle'), 2500);
+  cursor.classList.toggle('big', !!e.target.closest('.card,.seg'));
+});
+function loop(now) {
+  cx += (mx - cx) * .22; cy += (my - cy) * .22;
+  cursor.style.transform = `translate(${cx}px,${cy}px)`;
+  const tmx = (mx / innerWidth - .5) * 2, tmy = (my / innerHeight - .5) * 2;
+  pmx += (tmx - pmx) * .06; pmy += (tmy - pmy) * .06;
+  if (!reduced) { stage.style.setProperty('--mx', pmx.toFixed(3)); stage.style.setProperty('--my', pmy.toFixed(3)); }
+  if (cur >= 0) pxBySlide[cur].forEach(p => p.frame(now));
+  if (tStart !== null) { const s = Math.floor((now - tStart) / 1000); elapsed.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  requestAnimationFrame(loop);
+}
+
+/* ═════════ Start ═════════ */
+const fromHash = () => Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+addEventListener('hashchange', () => { const n = fromHash(); if (n !== cur) go(n); });
+window.deck = { go, next, prev, get current() { return cur; } };
+activate(fromHash());
+requestAnimationFrame(loop);
+setTimeout(() => document.getElementById('hint').classList.add('gone'), 4200);
+})();
+</script>
+</body>
+</html>

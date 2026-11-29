@@ -1,9 +1,9 @@
-"""Lanceur unique du prototype Mouse (corrige l'encodage de la console Windows).
+"""Single launcher for the Mouse prototype (fixes the Windows console encoding).
 
-    python prototype/run.py evaluate      # jeu de référence : Mouse, revue classique, naïf, ablations (≈ 1 s)
-    python prototype/run.py blind         # jeux en aveugle : V0 sur n°1, V0.1 sur n°1 (post hoc) et n°2
-    python prototype/run.py report        # régénère out/RAPPORT.md
-    python prototype/run.py all           # données de référence, robustesse (25 jeux), aveugles, rapport
+    python prototype/run.py evaluate      # reference set: Mouse, classic review, naive, ablations (about 1 s)
+    python prototype/run.py blind         # blind sets: V0 on no. 1, V0.1 on no. 1 (post hoc) and no. 2
+    python prototype/run.py report        # regenerates out/REPORT.md
+    python prototype/run.py all           # reference data, robustness (25 sets), blind sets, report
 """
 import os
 import subprocess
@@ -33,10 +33,10 @@ def main():
         py("robustness.py")
     if cmd in ("blind", "all"):
         for engine_name, folder in (("engine_v0", "blind"), ("engine", "blind"), ("engine", "blind2")):
-            print(f"\n=== {engine_name} sur {folder}")
+            print(f"\n=== {engine_name} on {folder}")
             py("blind_eval.py", engine_name, folder)
     if cmd in ("report", "all"):
-        py("rapport.py")
+        py("report.py")
 
 
 if __name__ == "__main__":

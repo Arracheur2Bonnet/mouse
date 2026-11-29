@@ -1,35 +1,14 @@
-# Private by default: only material meant for the jury is listed below.
-/*
-!/.gitignore
-!/README.md
-!/MOUSE-projet.md
-!/annexes/
-!/bibliotheque/
-!/business/
-!/demo/
-!/prototype/
-!/revue/
-!/slides/
-
-# Pitch preparation (internal)
-/annexes/PITCH.md
-
-# Internal working files
-/business/patch_*.py
-/revue/*
-!/revue/SOURCES-VERIFIEES.md
-!/revue/CIBS-CONCORDANCE.md
-
-# Slides: excluded until the final deck is ready
-/slides/
+# Not published
+/_archive/
+/slides/_apercu/
+/slides/_apercu_pdf.png
 
 # Regenerable outputs (python prototype/run.py all)
-/prototype/out/robustesse/
+/prototype/out/robustness/
 /prototype/out/blind/
 /prototype/out/blind2/
 /prototype/out/ubl/xml/
 /prototype/out/ubl/data/
-/prototype/out/test-compta-demat/_invalide-tache-C/
 
 # Third-party artefacts (download instructions in README)
 /prototype/ubl/schema/

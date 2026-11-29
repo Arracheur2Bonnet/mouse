@@ -1,106 +1,106 @@
-# Mouse — business case (calculé)
+# Mouse — business case (computed)
 
-> Toutes les valeurs sont calculées par `business/business_case.py` à partir des écarts du prototype (données fictives d'Acme) et d'**hypothèses nommées** en tête du script. Les hypothèses sont à valider avec l'équipe Indirect Tax ; aucune n'est présentée comme un fait.
+> All values are computed by `business/business_case.py` from the prototype gaps (fictitious Acme data) and from **named assumptions** at the top of the script. The assumptions must be validated with the Indirect Tax team; none is presented as a fact. CA3 is the French VAT return; FEC is the statutory accounting entries file.
 
-## 1. Valeur pour le client : Acme (exercice 01/09/2026–31/08/2027)
+## 1. Value for the client: Acme (financial year 01/09/2026–31/08/2027)
 
-Les **droits** ne sont pas une économie : ils sont dus de toute façon. La valeur vient de la TVA récupérée, des intérêts évités grâce à une régularisation rapide, du temps gagné et, le cas échéant, des amendes évitées.
+The **tax due** is not a saving: it is owed in any case. The value comes from the VAT recovered, the interest avoided thanks to a quick correction, the time saved and, where relevant, the fines avoided.
 
-| Anomalie | Nature | Montant |
+| Anomaly | Nature | Amount |
 |---|---|---|
-| A01 Facture de vente (biens) absente de la CA3 | droits | 1 830 € |
-| A03 Facture émise dans le flux, absente du FEC et de la CA3 | droits | 4 300 € |
-| A08 Écriture d'achat avec TVA déduite, fournisseur couvert, sans facture électronique | droits | 2 550 € |
-| A10 40 écritures de TVA collectée de juin 2027 validées après le dépôt de la CA3, non régularisées | droits | 150 026 € |
-| A13 TVA déduite sur l'hébergement du personnel | droits | 840 € |
-| A14 TVA déduite sur des cadeaux clients (seuil par bénéficiaire à vérifier) | droits | 1 250 € |
-| A04 TVA déductible de février 2027 : CA3 supérieure de 182 000 € au FEC (déduction sans pièce) | droits | 182 000 € |
-| A05 Avoir reçu dans le flux, non comptabilisé ni régularisé | droits | 1 880 € |
-| A12 Livraisons intracommunautaires exonérées vers un numéro de TVA invalide au VIES | droits (si exonération remise en cause) | 8 773 € |
-| A02, A06, A07, A11 | **TVA récupérable** (surdéclaration, déductions oubliées) | **9 090 €** |
-| A09 | amende de 5 % sur AIC non autoliquidées (CGI art. 1788 A-4 🔎), TVA neutre | 21 000 € |
-| A15 | décalage de déduction (intérêts seulement) | base 6 800 € |
+| A01 Sales invoice (goods) missing from the CA3 | tax due | €1,830 |
+| A03 Invoice issued in the flow, missing from the FEC and the CA3 | tax due | €4,300 |
+| A08 Purchase entry with VAT deducted, supplier covered by e-invoicing, no electronic invoice | tax due | €2,550 |
+| A10 40 output VAT entries for June 2027 posted after the CA3 was filed, not adjusted | tax due | €150,026 |
+| A13 VAT deducted on staff accommodation | tax due | €840 |
+| A14 VAT deducted on client gifts (per-recipient threshold to be checked) | tax due | €1,250 |
+| A04 Deductible VAT for February 2027: CA3 higher than the FEC by €182,000 (deduction without a supporting document) | tax due | €182,000 |
+| A05 Credit note received in the flow, neither booked nor adjusted | tax due | €1,880 |
+| A12 Exempt intra-EU supplies to a VAT number that is invalid in VIES | tax due (if the exemption is challenged) | €8,773 |
+| A02, A06, A07, A11 | **Recoverable VAT** (over-declaration, missed deductions) | **€9,090** |
+| A09 | 5% fine on intra-EU acquisitions not self-assessed (CGI art. 1788 A-4 🔎), VAT neutral | €21,000 |
+| A15 | deduction timing shift (interest only) | base €6,800 |
 
-Droits en jeu : 353 449 €. Intérêts de retard (0,20 %/mois) : 16 966 € si l'écart est découvert en contrôle à ~24 mois (hyp.), 2 121 € s'il est traité à ~3 mois avec Mouse.
+Tax due at stake: €353,449. Late-payment interest (0.20%/month): €16,966 if the gap is found in an audit after ~24 months (assumption), €2,121 if it is dealt with after ~3 months with Mouse.
 
-| Composante de valeur | Montant |
+| Value component | Amount |
 |---|---|
-| TVA récupérée | 9 090 € |
-| Intérêts de retard évités | 14 845 € |
-| Temps de l'équipe finance gagné (revue et dossier, hyp.) | 10 660 € |
-| **Valeur prudente (sans amende)** | **34 594 €** |
-| Valeur haute (avec amende AIC évitée) | 55 594 € |
-| Prix année 1 (Check 12 500 € + Readiness 1 numéro 15 000 €) | 27 500 € |
-| **Ratio valeur / prix, année 1 (Check + Readiness)** | **1.3** (prudent) · 2.0 (haut) |
-| **Ratio du Check seul** (12 500 €, qui trouve les écarts de l'exercice écoulé) | **2.8** (prudent) · 4.4 (haut) |
-| Ratio de Readiness les années suivantes, **si** un volume d'écarts comparable se reproduit (hyp.) | 2.3 (prudent) |
+| VAT recovered | €9,090 |
+| Late-payment interest avoided | €14,845 |
+| Finance team time saved (review and audit file, assumption) | €10,660 |
+| **Prudent value (without fine)** | **€34,594** |
+| High value (with the AIC fine avoided) | €55,594 |
+| Price, year 1 (Check €12,500 + Readiness 1 VAT number €15,000) | €27,500 |
+| **Value / price ratio, year 1 (Check + Readiness)** | **1.3** (prudent) · 2.0 (high) |
+| **Ratio for the Check alone** (€12,500, which finds the gaps of the past financial year) | **2.8** (prudent) · 4.4 (high) |
+| Readiness ratio in the following years, **if** a comparable volume of gaps recurs (assumption) | 2.3 (prudent) |
 
-**Conséquence sur le prix.** Avec un palier d'entrée à 25 k€, la première année revenait à 37 500 € pour une valeur prudente de 34 594 € (ratio 0.9). Le palier d'entrée (1 numéro de TVA) est donc ramené à **15 000 €**. Paliers retenus : 1 numéro 15 k€ · 2 à 5 numéros 40 k€ · 6 à 10 numéros 70 k€ · dégressif au-delà.
+**Effect on the price.** With an entry tier at €25k, the first year came to €37,500 for a prudent value of €34,594 (ratio 0.9). The entry tier (1 VAT number) is therefore lowered to **€15,000**. Tiers kept: 1 number €15k · 2 to 5 numbers €40k · 6 to 10 numbers €70k · decreasing above that.
 
-Lecture honnête : sur Acme, la valeur prudente dépend surtout des intérêts évités, donc du montant des droits en jeu et du délai de découverte. Le ratio n'est pas garanti : il augmente avec la taille des écarts et diminue pour une entreprise déjà bien tenue. Le Check sert précisément à le mesurer avant l'abonnement.
+Honest reading: on Acme, the prudent value depends mostly on the interest avoided, so on the amount of tax due at stake and on how long it takes to find the gap. The ratio is not guaranteed: it rises with the size of the gaps and falls for a company whose books are already well kept. The Check is there precisely to measure it before the subscription.
 
-## 2. Compte de résultat KPMG sur 3 ans
+## 2. KPMG profit and loss over 3 years
 
-Hypothèses : panier moyen 40 k€ par abonné (3 numéros de TVA) ; temps d’avocat = revue des constats + rédaction de la consultation trimestrielle (3 h par client) + livraison des Checks (10 h chacun) ; frais commerciaux 10 % du CA ; plateforme 150 k€/an ; Check à 12,5 k€ ; revue avocat 5 constats par entité et par trimestre ; coût complet d'une heure d'avocat de 180 à 250 € (milieu de fourchette) ; LLM et infrastructure ≤ 2 € par déclaration ; support 1,5 k€ par abonné et par an. Toutes ces valeurs sont des hypothèses.
+Assumptions: average basket €40k per subscriber (3 VAT numbers); lawyer time = review of findings + drafting of the quarterly consultation (3 h per client) + delivery of the Checks (10 h each); sales costs 10% of revenue; platform €150k/year; Check at €12.5k; lawyer review of 5 findings per entity per quarter; full cost of a lawyer hour from €180 to €250 (middle of the range); LLM and infrastructure ≤ €2 per return; support €1.5k per subscriber per year. All these values are assumptions.
 
-**Coût de construction**
+**Build cost**
 
-| Poste | ETP | Mois | Coût |
+| Item | FTE | Months | Cost |
 |---|---|---|---|
-| POC : data engineers | 2 | 3 | 84 000 € |
-| POC : avocats TVA (mi-temps) | 1 | 3 | 90 000 € |
-| Bêta : data engineers | 2 | 6 | 168 000 € |
-| Bêta : avocats TVA (mi-temps) | 1 | 6 | 180 000 € |
-| Industrialisation Digital Gateway (intégration, sécurité, DPIA) | 3 | 3 | 135 000 € |
-| **Total** | | | **657 000 €** |
+| POC: data engineers | 2 | 3 | €84,000 |
+| POC: VAT lawyers (half-time) | 1 | 3 | €90,000 |
+| Beta: data engineers | 2 | 6 | €168,000 |
+| Beta: VAT lawyers (half-time) | 1 | 6 | €180,000 |
+| Digital Gateway industrialisation (integration, security, DPIA) | 3 | 3 | €135,000 |
+| **Total** | | | **€657,000** |
 
-**Maintenance annuelle de la Bibliothèque**
+**Annual maintenance of the Library**
 
-| Poste | Coût annuel |
+| Item | Annual cost |
 |---|---|
-| Avocat responsable TVA (0,3 ETP) | 108 000 € |
-| Data analyst, double signature et non-régression (0,5 ETP) | 84 000 € |
-| Revue lois de finances / BOFiP (40 h d'avocat × 2 par an) | 17 200 € |
-| **Total** | **209 200 €** |
+| VAT lead lawyer (0.3 FTE) | €108,000 |
+| Data analyst, double sign-off and non-regression (0.5 FTE) | €84,000 |
+| Review of finance laws / BOFiP (40 lawyer hours × 2 per year) | €17,200 |
+| **Total** | **€209,200** |
 
-**Scénarios, revue à 10 min par constat**
+**Scenarios, review at 10 min per finding**
 
-| Scénario | Année | Abonnés (fin) | Chiffre d'affaires | Coûts d'exploitation (avocat, LLM, support) | Marge brute | Marge brute % | Résultat (après maintenance, commercial, plateforme) | Cumul après build |
+| Scenario | Year | Subscribers (end) | Revenue | Operating costs (lawyer, LLM, support) | Gross margin | Gross margin % | Result (after maintenance, sales, platform) | Cumulative after build |
 |---|---|---|---|---|---|---|---|---|
-| bas | A1 | 8 | 347 500 € | 60 506 € | 286 994 € | 83% | -106 956 € | -763 956 € |
-| bas | A2 | 30 | 1 072 500 € | 178 567 € | 893 933 € | 83% | 427 483 € | -336 473 € |
-| bas | A3 | 70 | 2 500 000 € | 409 227 € | 2 090 773 € | 84% | 1 481 573 € | 1 145 101 € |
-| central | A1 | 15 | 650 000 € | 113 154 € | 536 846 € | 83% | 112 646 € | -544 354 € |
-| central | A2 | 60 | 2 125 000 € | 353 983 € | 1 771 017 € | 83% | 1 199 317 € | 654 963 € |
-| central | A3 | 150 | 5 200 000 € | 849 963 € | 4 350 037 € | 84% | 3 470 837 € | 4 125 800 € |
-| haut | A1 | 25 | 1 000 000 € | 172 902 € | 827 098 € | 83% | 367 898 € | -289 102 € |
-| haut | A2 | 100 | 3 500 000 € | 582 128 € | 2 917 872 € | 83% | 2 208 672 € | 1 919 570 € |
-| haut | A3 | 250 | 8 500 000 € | 1 385 230 € | 7 114 770 € | 84% | 5 905 570 € | 7 825 140 € |
+| low | Y1 | 8 | €347,500 | €60,506 | €286,994 | 83% | -€106,956 | -€763,956 |
+| low | Y2 | 30 | €1,072,500 | €178,567 | €893,933 | 83% | €427,483 | -€336,473 |
+| low | Y3 | 70 | €2,500,000 | €409,227 | €2,090,773 | 84% | €1,481,573 | €1,145,101 |
+| central | Y1 | 15 | €650,000 | €113,154 | €536,846 | 83% | €112,646 | -€544,354 |
+| central | Y2 | 60 | €2,125,000 | €353,983 | €1,771,017 | 83% | €1,199,317 | €654,963 |
+| central | Y3 | 150 | €5,200,000 | €849,963 | €4,350,037 | 84% | €3,470,837 | €4,125,800 |
+| high | Y1 | 25 | €1,000,000 | €172,902 | €827,098 | 83% | €367,898 | -€289,102 |
+| high | Y2 | 100 | €3,500,000 | €582,128 | €2,917,872 | 83% | €2,208,672 | €1,919,570 |
+| high | Y3 | 250 | €8,500,000 | €1,385,230 | €7,114,770 | 84% | €5,905,570 | €7,825,140 |
 
-**Scénarios, revue à 20 min par constat**
+**Scenarios, review at 20 min per finding**
 
-| Scénario | Année | Abonnés (fin) | Chiffre d'affaires | Coûts d'exploitation (avocat, LLM, support) | Marge brute | Marge brute % | Résultat (après maintenance, commercial, plateforme) | Cumul après build |
+| Scenario | Year | Subscribers (end) | Revenue | Operating costs (lawyer, LLM, support) | Gross margin | Gross margin % | Result (after maintenance, sales, platform) | Cumulative after build |
 |---|---|---|---|---|---|---|---|---|
-| bas | A1 | 8 | 347 500 € | 71 793 € | 275 707 € | 79% | -118 243 € | -775 243 € |
-| bas | A2 | 30 | 1 072 500 € | 223 896 € | 848 604 € | 79% | 382 154 € | -393 089 € |
-| bas | A3 | 70 | 2 500 000 € | 523 893 € | 1 976 107 € | 79% | 1 366 907 € | 973 817 € |
-| central | A1 | 15 | 650 000 € | 134 295 € | 515 705 € | 79% | 91 505 € | -565 495 € |
-| central | A2 | 60 | 2 125 000 € | 443 567 € | 1 681 433 € | 79% | 1 109 733 € | 544 238 € |
-| central | A3 | 150 | 5 200 000 € | 1 090 047 € | 4 109 953 € | 79% | 3 230 753 € | 3 774 991 € |
-| haut | A1 | 25 | 1 000 000 € | 206 943 € | 793 057 € | 79% | 333 857 € | -323 143 € |
-| haut | A2 | 100 | 3 500 000 € | 730 837 € | 2 769 163 € | 79% | 2 059 963 € | 1 736 820 € |
-| haut | A3 | 250 | 8 500 000 € | 1 782 980 € | 6 717 020 € | 79% | 5 507 820 € | 7 244 640 € |
+| low | Y1 | 8 | €347,500 | €71,793 | €275,707 | 79% | -€118,243 | -€775,243 |
+| low | Y2 | 30 | €1,072,500 | €223,896 | €848,604 | 79% | €382,154 | -€393,089 |
+| low | Y3 | 70 | €2,500,000 | €523,893 | €1,976,107 | 79% | €1,366,907 | €973,817 |
+| central | Y1 | 15 | €650,000 | €134,295 | €515,705 | 79% | €91,505 | -€565,495 |
+| central | Y2 | 60 | €2,125,000 | €443,567 | €1,681,433 | 79% | €1,109,733 | €544,238 |
+| central | Y3 | 150 | €5,200,000 | €1,090,047 | €4,109,953 | 79% | €3,230,753 | €3,774,991 |
+| high | Y1 | 25 | €1,000,000 | €206,943 | €793,057 | 79% | €333,857 | -€323,143 |
+| high | Y2 | 100 | €3,500,000 | €730,837 | €2,769,163 | 79% | €2,059,963 | €1,736,820 |
+| high | Y3 | 250 | €8,500,000 | €1,782,980 | €6,717,020 | 79% | €5,507,820 | €7,244,640 |
 
-**Critères d'arrêt proposés** :
-- en bêta, moins de 70 % de constats jugés pertinents par l'avocat ;
-- un temps de revue supérieur à 20 min par constat qualifié ;
-- moins de 2 clients pilotes prêts à payer.
+**Proposed stop criteria**:
+- in the beta, less than 70% of findings judged relevant by the lawyer;
+- a review time above 20 min per qualified finding;
+- fewer than 2 pilot clients ready to pay.
 
-## 3. Marché, construit dans les deux sens
+## 3. Market, built in both directions
 
-**Du haut vers le bas** (hypothèses nommées) : 7 442 ETI en France en 2023 (INSEE Focus n° 372), toutes soumises à l'émission électronique depuis le 01/09/2026 → environ 85 % non auditées par le réseau KPMG (hyp.) ≈ 6 300 → environ 30 % joignables par l'équipe Indirect Tax et ses partenaires (hyp.) ≈ 1 900 ETI adressables. Objectif an 3 : 150 abonnés, soit environ 8 % des adressables.
+**Top-down** (named assumptions): 7,442 mid-sized companies (ETI) in France in 2023 (INSEE Focus no. 372), all required to issue electronic invoices since 01/09/2026 → about 85% not audited by the KPMG network (assumption) ≈ 6,300 → about 30% reachable by the Indirect Tax team and its partners (assumption) ≈ 1,900 addressable companies. Target for year 3: 150 subscribers, i.e. about 8% of the addressable companies.
 
-**Du bas vers le haut** (hypothèses nommées) : plus de 100 clients accompagnés sur l'e-invoicing par l'équipe → environ 70 % après filtre d'indépendance (hyp.) ≈ 70 → 40 % achètent un Check (hyp.) ≈ 28 Checks en année 1 → 50 % passent en Readiness (hyp.) ≈ 14 abonnés en fin d'année 1, cohérent avec les 15 du scénario central.
+**Bottom-up** (named assumptions): more than 100 clients supported on e-invoicing by the team → about 70% after the independence filter (assumption) ≈ 70 → 40% buy a Check (assumption) ≈ 28 Checks in year 1 → 50% move on to Readiness (assumption) ≈ 14 subscribers at the end of year 1, consistent with the 15 of the central scenario.
 
-**Valeur pour KPMG au-delà des abonnements** (hypothèse) : environ 40 missions par an de revue FEC ou d'assistance au contrôle × 20 h gagnées × 250 € de taux = **environ 200 k€ de capacité libérée par an**, réaffectable à d'autres missions. Non inclus dans le compte de résultat ci-dessus.
+**Value for KPMG beyond subscriptions** (assumption): about 40 engagements per year of FEC review or audit assistance × 20 h saved × €250 rate = **about €200k of capacity freed per year**, which can be reassigned to other engagements. Not included in the profit and loss above.
 

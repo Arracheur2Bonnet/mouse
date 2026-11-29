@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse · KPMG Hackathon</title>
+<!--
+  Deck engine (from the team's earlier deck): 1920 × 1080 stage, pixel-art canvas generators, navigation, counters,
+  speaker notes (N), full screen (F). The Mouse slides are in _slides.html; assemble.py builds deck.src.html,
+  build.py inlines the fonts into index.html and can export the PDF.
+-->
+<style>
+/*FONTS*/
+</style>
+<style>
+/* ───────────────────────── 1. Tokens ───────────────────────── */
+:root{
+  --navy:#00338D; --cobalt:#005EB8; --mid:#0091DA; --sky:#00A3E0; --pale:#BFE6F7; --ice:#EAF6FC;
+  --white:#FBFCFE; --ink:#0B1A3A; --pink:#E8458B;
+  --mute-d:rgba(11,26,58,.62); --mute-l:rgba(251,252,254,.7);
+  --f-display:Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --f-black:'Arial Black', Arial, sans-serif;
+  --f-mono:'JetBrains Mono', Consolas, monospace;
+  --f-pixel:'Silkscreen', 'Courier New', monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06122b}
+body{font-family:var(--f-display);-webkit-font-smoothing:antialiased;cursor:none;user-select:none}
+body.native-cursor{cursor:default}
+
+/* ───────────────────────── 2. 16:9 stage ───────────────────────── */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--white)}
+.slide{position:absolute;inset:0;visibility:hidden;background:var(--bg);color:var(--fg);overflow:hidden}
+.slide.is-active{visibility:visible}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px}
+.abs{position:absolute}
+
+/* ───────────────────────── 3. Themes ───────────────────────── */
+.t-white{--bg:var(--white);--fg:var(--ink);--head:var(--navy);--mute:var(--mute-d);--grid:rgba(0,51,141,.045);--accent:var(--mid);--line:var(--navy);--card:#fff}
+.t-navy {--bg:var(--navy);--fg:var(--white);--head:var(--white);--mute:var(--mute-l);--grid:rgba(251,252,254,.05);--accent:var(--sky);--line:var(--pale);--card:var(--navy)}
+
+/* ───────────────────────── 4. Typography ───────────────────────── */
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.kicker b{color:var(--accent);font-weight:700}
+.h-xxl{font-family:var(--f-black);font-weight:900;font-size:250px;line-height:.86;letter-spacing:-.04em;color:var(--head)}
+.h-xl {font-family:var(--f-black);font-weight:900;font-size:150px;line-height:.9;letter-spacing:-.035em;color:var(--head)}
+.h-l  {font-weight:700;font-size:70px;line-height:1.02;letter-spacing:-.025em;color:var(--head)}
+.h-m  {font-weight:700;font-size:46px;line-height:1.08;letter-spacing:-.015em;color:var(--head)}
+.lead {font-size:32px;line-height:1.3;color:var(--fg)}
+.body {font-size:26px;line-height:1.38;color:var(--fg)}
+.small{font-size:22px;line-height:1.4;color:var(--mute)}
+.src  {font-family:var(--f-mono);font-size:18px;line-height:1.45;color:var(--mute)}
+.px-font{font-family:var(--f-pixel);font-weight:400;letter-spacing:0}
+em{font-style:normal;color:var(--accent)}
+
+/* titles and subtitles in the same place on every slide */
+.ttl{left:120px;top:92px;width:1680px}
+.sub{left:120px;top:262px;width:1560px;font-size:28px;line-height:1.35;color:var(--mute)}
+
+/* ───────────────────────── 5. Entry animations ───────────────────────── */
+.is-active [data-a]{animation-duration:1s;animation-fill-mode:both;animation-timing-function:var(--ease);
+  animation-delay:calc(var(--d,0) * 1ms + 140ms)}
+.is-active [data-a="rise"]{animation-name:a-rise}
+.is-active [data-a="fade"]{animation-name:a-fade}
+.is-active [data-a="wipe"]{animation-name:a-wipe;animation-timing-function:steps(14,end);animation-duration:.7s}
+.is-active [data-a="pop"] {animation-name:a-pop;animation-timing-function:steps(5,end);animation-duration:.45s}
+.is-active [data-a="left"]{animation-name:a-left}
+@keyframes a-rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes a-fade{from{opacity:0}to{opacity:1}}
+@keyframes a-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes a-pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes a-left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+
+/* titles split into words */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .1em;margin-bottom:-.1em}
+.wi{display:inline-block;will-change:transform}
+.is-active .wi{animation:a-word 1.05s var(--ease) both;animation-delay:calc(var(--d,0) * 1ms + var(--wi) * 62ms + 160ms)}
+@keyframes a-word{from{transform:translateY(108%) skewY(4deg)}to{transform:none}}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.floaty{animation:floaty 6s ease-in-out infinite}
+
+/* ───────────────────────── 6. Components ───────────────────────── */
+canvas.px{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.depth{transform:translate3d(calc(var(--mx,0) * var(--z,0) * 1px),calc(var(--my,0) * var(--z,0) * 1px),0);will-change:transform}
+
+/* footer: logo, team, page number */
+.foot{position:absolute;left:120px;right:120px;bottom:58px;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:18px;color:var(--mute);z-index:5}
+.foot .l{display:flex;align-items:center;gap:22px}
+.foot .num{font-family:var(--f-pixel);font-size:20px;letter-spacing:.05em}
+.kpmg{display:inline-flex;flex-direction:column;align-items:center;gap:2px;color:var(--head);line-height:1}
+.kpmg .bx{display:flex;gap:2px}
+.kpmg .bx i{display:block;width:12px;height:11px;border:2px solid currentColor}
+.kpmg b{font:italic 900 24px/1 var(--f-black);letter-spacing:.01em}
+
+/* progress bar */
+#progress{position:absolute;left:120px;right:120px;bottom:30px;height:10px;display:flex;gap:6px;z-index:60}
+#progress .seg{flex:1;background:var(--seg-off);transition:background .35s, transform .18s;transform-origin:bottom;position:relative}
+#progress .seg.done{background:var(--seg-on)}
+#progress .seg.cur{background:var(--seg-cur)}
+#progress .seg:hover{transform:scaleY(2.2)}
+#progress .seg::after{content:attr(data-t);position:absolute;bottom:22px;left:50%;transform:translateX(-50%) scaleY(.4545);transform-origin:bottom;white-space:nowrap;
+  font-family:var(--f-mono);font-size:15px;padding:6px 9px;background:var(--ink);color:var(--white);opacity:0;pointer-events:none;transition:opacity .15s}
+#progress .seg:hover::after{opacity:1}
+#stage[data-theme="white"]{--seg-off:rgba(0,51,141,.12);--seg-on:var(--navy);--seg-cur:var(--sky)}
+#stage[data-theme="navy"] {--seg-off:rgba(251,252,254,.18);--seg-on:var(--white);--seg-cur:var(--sky)}
+#stage[data-cur="1"] #progress{opacity:0}
+
+/* pixel transition */
+#wipe{position:absolute;inset:0;width:100%;height:100%;z-index:80;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* cursor */
+#cursor{position:fixed;left:0;top:0;width:18px;height:18px;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:999;
+  transition:width .18s var(--ease),height .18s var(--ease),opacity .4s;margin:-9px 0 0 -9px}
+#cursor.big{width:46px;height:46px;margin:-23px 0 0 -23px}
+#cursor.idle{opacity:0}
+
+/* help */
+#hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;color:#fff;background:#06122b;padding:9px 14px;z-index:998;transition:opacity .8s;opacity:.92}
+#hint.gone{opacity:0}
+
+/* speaker notes (N key) */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(6,18,43,.94);color:#EAF6FC;z-index:997;
+  font:16px/1.5 var(--f-display);padding:16px 28px 20px;display:none;border-top:4px solid var(--sky)}
+body.show-notes #notes{display:block}
+#notes .hd{display:flex;gap:26px;font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#7fd3f2;margin-bottom:8px}
+#notes .hd b{color:#fff}
+#notes .nt{max-width:1100px;white-space:pre-line}
+
+/* cards */
+.card{background:var(--card);border:3px solid var(--line);transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+.card:hover{transform:translate(-8px,-8px);box-shadow:8px 8px 0 var(--line)}
+.bar-top{border-top:12px solid var(--navy)}
+.t-navy .bar-top{border-top-color:var(--sky)}
+
+/* pixel meters */
+.meter{display:flex;gap:4px}
+.meter i{display:block;width:18px;height:18px;background:var(--navy)}
+.meter i.off{background:transparent;outline:3px solid var(--pale);outline-offset:-3px}
+.is-active .meter i{animation:a-pop .35s steps(4,end) both;animation-delay:calc(var(--k) * 45ms + 700ms)}
+
+/* slide conclusion banner */
+.band{background:var(--navy);color:var(--white);padding:22px 30px;font-size:26px;line-height:1.35}
+.band b{color:var(--sky)}
+.band .mono{font-family:var(--f-mono);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:#9fdcf3;margin-right:18px}
+
+/* yes / partly / no marks (the word is always written next to them) */
+.mk{display:inline-flex;align-items:center;gap:12px;font-family:var(--f-mono);font-size:21px}
+.mk i{display:block;width:20px;height:20px;border:3px solid var(--navy)}
+.mk.y i{background:var(--navy)}
+.mk.p i{background:linear-gradient(90deg,var(--navy) 50%,transparent 50%)}
+.mk.n{color:var(--mute)}
+.mk.n i{border-color:rgba(0,51,141,.3)}
+</style>
+<style>
+/* ───────────────────────── 6a. Typography v5 (Archivo, sizes readable at 3 m) ───────────────────────── */
+:root{--f-display:'Archivo', Arial, sans-serif;--f-black:'Archivo', Arial, sans-serif}
+.h-xxl{font-weight:800;font-size:230px;letter-spacing:-.05em}
+.h-xl {font-weight:800;letter-spacing:-.045em}
+.h-l  {font-weight:800;font-size:70px;line-height:1.04;letter-spacing:-.03em}
+.h-m  {font-weight:700;font-size:48px;letter-spacing:-.02em}
+.lead {font-size:38px;line-height:1.3}
+.body {font-size:34px}
+.small{font-size:28px;line-height:1.35}
+.src  {font-family:var(--f-display);font-size:25px;color:var(--mute)}
+.kicker{font-family:var(--f-display);font-size:29px;letter-spacing:0;text-transform:none;font-weight:700;color:var(--mid)}
+.kicker b{color:var(--navy)}
+em{color:var(--mid)}
+.foot{font-family:var(--f-display);font-size:24px}
+.foot .num{font-family:var(--f-display);font-weight:700;font-size:25px}
+.num-xl{font-family:var(--f-display);font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono)}
+
+/* ───────────────────────── 6b. Components v5 ───────────────────────── */
+.status{position:absolute;right:120px;top:48px;display:flex;align-items:center;gap:12px;font-size:25px;font-weight:500;color:var(--mute);z-index:6}
+.status i{width:16px;height:16px;background:var(--navy);display:block}
+.status.scr i{background:transparent;outline:3px solid var(--mid);outline-offset:-3px}
+.kick-top{left:120px;top:44px}
+.ok{display:inline-flex;align-items:center;gap:14px;font-size:27px;font-weight:600;color:var(--navy);background:var(--ice);border:2px solid var(--pale);padding:12px 20px;white-space:nowrap}
+.ok::before{content:"";flex:none;width:14px;height:14px;background:var(--navy);outline:3px solid var(--pale)}
+.bubble{position:absolute;font-family:var(--f-pixel);font-size:31px;line-height:1.2;color:var(--navy);background:#fff;border:3px solid var(--navy);padding:12px 18px;box-shadow:6px 6px 0 var(--pale);white-space:nowrap;z-index:7}
+.bubble::before{content:"";position:absolute;left:26px;bottom:-15px;width:12px;height:12px;background:var(--navy)}
+.bubble::after{content:"";position:absolute;left:14px;bottom:-27px;width:12px;height:12px;background:var(--navy)}
+.foot .repo{font-size:24px;color:var(--mute);display:flex;align-items:center;gap:10px}
+.foot .repo b{color:var(--mid);font-weight:700}
+.foot .repo i{width:12px;height:12px;background:var(--sky);display:block}
+.tbl{border-collapse:collapse;font-size:27px;color:var(--ink)}
+.tbl th{background:var(--ice);color:var(--navy);border-bottom:3px solid var(--navy);font-size:25px;text-align:left;padding:12px 16px;font-weight:700}
+.tbl td{padding:11px 16px;border-bottom:2px solid rgba(0,51,141,.12);vertical-align:middle;line-height:1.3}
+.tbl td b{color:var(--navy)}
+.mk{font-family:var(--f-display);font-size:25px}
+.meter.big{gap:6px}
+.meter.big i{width:30px;height:30px}
+.meter.pink i{background:var(--pink)}
+.qa{font-size:27px;font-weight:700;color:var(--mid)}
+.band{background:var(--ice);color:var(--ink);border-left:10px solid var(--navy)}
+.band b{color:var(--navy)}
+.band .mono{color:var(--mid)}
+
+/* soft slide entry (the full-screen pixel wipe is removed) */
+#stage[data-dir="f"] .slide.is-active{animation:sl-f .55s var(--ease) both}
+#stage[data-dir="b"] .slide.is-active{animation:sl-b .55s var(--ease) both}
+@keyframes sl-f{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes sl-b{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+
+/* extra entry animations */
+.is-active [data-a="draw"] {animation-name:a-draw;animation-duration:1.1s;stroke-dasharray:1}
+.is-active [data-a="flip"] {animation-name:a-flip;animation-duration:.9s}
+.is-active [data-a="right"]{animation-name:a-right;animation-duration:.8s}
+.is-active [data-a="stamp"]{animation-name:a-stamp;animation-duration:.5s;animation-timing-function:steps(4,end)}
+@keyframes a-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes a-flip{from{opacity:0;transform:perspective(1200px) rotateY(-75deg)}to{opacity:1;transform:none}}
+@keyframes a-right{from{opacity:0;transform:translateX(160px)}to{opacity:1;transform:none}}
+@keyframes a-stamp{from{opacity:0;transform:scale(2.2) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes lit{0%{box-shadow:0 0 0 0 rgba(0,163,224,.0)}35%{box-shadow:0 0 0 12px rgba(0,163,224,.28)}100%{box-shadow:0 0 0 0 rgba(0,163,224,0)}}
+
+/* ───────────────────────── 7. Per-slide layouts ───────────────────────── */
+/* 1 — title */
+#s1 .left{left:120px;top:140px;width:1100px}
+#s1 h1{margin:22px 0 4px}
+#s1 .tag{margin-top:18px}
+#s1 .mod{margin-top:16px;color:var(--mute)}
+#s1 .verbs{display:flex;gap:16px;margin-top:40px}
+#s1 .verbs span{font-size:34px;font-weight:700;color:var(--navy);background:var(--ice);border:3px solid var(--navy);padding:10px 20px}
+#s1 .det{left:1290px;top:150px}
+#s1 .team{left:120px;top:850px;font-size:31px;font-weight:700;color:var(--ink)}
+#s1 .team span{color:var(--mid);margin-right:18px}
+#s1 .bands{left:0;bottom:0}
+#s1 .foot,#s13 .foot{display:none}
+
+/* 2 — problem: invoices flow to the administration */
+#s2 .node{top:330px;width:420px;height:250px;padding:28px 30px;display:flex;flex-direction:column;gap:10px}
+#s2 .node h3{font-size:43px;color:var(--head);line-height:1.1}
+#s2 .node p{font-size:30px;line-height:1.3;color:var(--mute)}
+#s2 .node.admin{border-color:var(--navy);background:var(--ice)}
+#s2.is-active .node.admin{animation:a-rise 1s var(--ease) .6s both,lit 1.6s ease-out 1.4s infinite}
+#s2 .live{position:absolute;right:22px;top:22px;display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700;color:var(--pink)}
+#s2 .live i{width:12px;height:12px;background:var(--pink);display:block;animation:blink 1s steps(1) infinite}
+#s2 .pipe{top:442px}
+#s2 .dates{left:120px;top:640px;display:flex;gap:30px}
+#s2 .dates span{font-size:30px;padding:14px 22px;border:3px solid var(--navy);color:var(--ink);background:var(--white)}
+#s2 .dates span b{color:var(--mid);margin-right:14px}
+#s2 .band{left:120px;top:790px;width:1680px;font-size:40px;display:flex;align-items:center;gap:26px;padding:26px 34px}
+
+/* 3 — 56 % */
+#s3 .big{left:110px;top:270px;font-size:300px}
+#s3 .cap{left:120px;top:590px;width:1000px}
+#s3 .chips{left:120px;top:740px;display:flex;gap:18px}
+#s3 .chips span{font-size:29px;font-weight:600;padding:12px 20px;border:3px solid var(--navy);color:var(--navy);background:var(--white)}
+#s3 .chips span.on{background:var(--ice)}
+#s3 .srcline{left:120px;top:840px;width:1000px}
+#s3 .grid{left:1240px;top:290px}
+#s3 .gl{left:1240px;top:850px;display:flex;gap:30px;font-size:26px;color:var(--fg)}
+#s3 .gl i{display:inline-block;width:18px;height:18px;margin-right:10px;vertical-align:-2px}
+
+/* 3 — insight: the triangle draws itself */
+#s4 .tri{left:120px;top:300px;width:1000px;height:640px}
+#s4 .tri svg{position:absolute;inset:0;overflow:visible}
+#s4 .tri line{stroke:var(--navy);stroke-width:6}
+#s4 .tri line.c{stroke:var(--sky);stroke-width:5;stroke-dasharray:6 10}
+#s4.is-active .tri line.c{animation:dash 1.1s linear infinite,a-fade .6s 1.6s both}
+@keyframes dash{to{stroke-dashoffset:-48}}
+#s4 .vx{position:absolute;width:330px;padding:18px 22px;text-align:center}
+#s4 .vx b{display:block;font-size:35px;color:var(--head)}
+#s4 .vx span{display:block;font-size:27px;color:var(--mute);margin-top:4px}
+#s4 .mirror{position:absolute;left:350px;top:320px;width:300px;height:150px;background:var(--ice);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:4px solid var(--navy);box-shadow:10px 10px 0 var(--pale)}
+#s4 .mirror b{font-size:34px;font-weight:800}
+#s4 .mirror span{font-size:27px;color:var(--mid);font-weight:600}
+#s4 .side{left:1240px;top:330px;width:560px}
+#s4 .side .h-m{margin:14px 0 0}
+#s4 .side .oks{display:flex;flex-direction:column;gap:14px;margin-top:40px}
+
+/* (old 5 — Mouse) */
+#s5 .kicker{left:120px;top:150px}
+#s5 .stmt{left:120px;top:190px}
+#s5 .one{left:120px;top:380px;width:1080px;font-size:40px;line-height:1.3;color:var(--mute)}
+#s5 .one b{color:var(--navy)}
+#s5 .det{left:1400px;top:90px}
+#s5 .badges{left:120px;top:590px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+#s5 .badge{border:3px solid var(--pale);background:#fff;padding:26px 28px;display:flex;align-items:center;gap:26px}
+#s5 .badge b{font-size:40px;color:var(--navy);display:block;margin-bottom:6px}
+#s5 .badge p{font-size:30px;line-height:1.3}
+#s5 .strip{left:120px;top:850px}
+
+/* 4 — demo: a scan band passes over each month */
+#s6 .chart{left:120px;top:320px;width:1180px;height:600px}
+#s6 .axis{position:absolute;left:0;top:-34px;font-size:25px;color:var(--mute);font-weight:600}
+#s6 .zero{position:absolute;left:0;right:0;top:360px;border-top:3px solid var(--navy)}
+#s6 .col{position:absolute;width:98px;top:0;height:600px}
+#s6 .bar{position:absolute;left:21px;width:56px;background:var(--pale)}
+#s6 .bar.up{transform-origin:bottom}
+#s6 .bar.dn{transform-origin:top}
+#s6 .bar.hot{background:var(--pink)}
+#s6.is-active .bar{animation:grow .6s var(--ease) both;animation-delay:calc(var(--k) * 190ms + 450ms)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#s6 .mo{position:absolute;left:0;width:98px;top:556px;text-align:center;font-size:27px;color:var(--mute)}
+#s6 .an{position:absolute;left:0;width:98px;text-align:center;font-family:var(--f-mono);font-size:20px;color:var(--mid)}
+#s6 .feb{position:absolute;font-size:56px;font-weight:800;color:var(--pink);white-space:nowrap;letter-spacing:-.03em}
+#s6 .sweep{left:131px;top:330px;width:76px;height:580px;background:linear-gradient(90deg,rgba(0,163,224,0),rgba(0,163,224,.18),rgba(0,163,224,0));border-left:3px solid rgba(0,163,224,.5)}
+#s6.is-active .sweep{animation:sweep 1.8s linear .3s both}
+@keyframes sweep{0%{opacity:0;transform:translateX(0)}8%{opacity:1}70%{opacity:1;transform:translateX(490px)}100%{opacity:0;transform:translateX(490px)}}
+#s6 .det{left:200px;top:390px}
+#s6 .fig{left:1380px;top:330px;width:420px}
+#s6 .row{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:2px solid var(--ice)}
+#s6 .row span{font-size:29px;color:var(--mute)}
+#s6 .row b{font-size:36px;color:var(--navy)}
+#s6 .row.gap b{color:var(--pink);font-size:43px}
+#s6 .fig .ok{margin-top:28px;font-size:25px;white-space:normal}
+#s6 .fig .small{margin-top:20px}
+
+/* 5 — demo: one click opens the lawyer view */
+#s7 .fr{top:310px;width:760px;height:520px;background:#fff;border:3px solid var(--navy);box-shadow:12px 12px 0 var(--pale)}
+#s7 .tb{height:60px;background:var(--ice);color:var(--navy);border-bottom:3px solid var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:26px;font-weight:600}
+#s7 .tb .tg{background:var(--navy);color:var(--white);padding:4px 12px;font-weight:700;font-size:21px}
+#s7 .in{padding:26px 30px}
+#s7 .ln{display:flex;justify-content:space-between;padding:12px 8px;border-bottom:2px solid var(--ice);font-size:30px}
+#s7 .ln b{color:var(--navy)}
+#s7 .ln.g b{color:var(--pink)}
+#s7.is-active .ln.g{animation:hl 1.4s ease-out 1.75s both}
+@keyframes hl{0%{background:transparent}30%{background:rgba(232,69,139,.16)}100%{background:rgba(232,69,139,.07)}}
+#s7 .pill{display:inline-block;margin-top:24px;font-size:27px;font-weight:700;padding:10px 16px;background:var(--ice);color:var(--navy);border:2px solid var(--pale)}
+#s7 .nolab{margin-top:22px;font-size:28px;color:var(--mute)}
+#s7 .kv{display:grid;grid-template-columns:190px 1fr;gap:12px 18px;font-size:28px;line-height:1.3}
+#s7 .kv span{font-size:25px;font-weight:600;color:var(--mute);padding-top:3px}
+#s7 .kv b{color:var(--navy)}
+#s7 .btns{display:flex;gap:14px;margin-top:26px}
+#s7 .btns span{font-size:26px;font-weight:700;padding:10px 20px;border:3px solid var(--navy);color:var(--navy)}
+#s7 .btns span:first-child{background:var(--ice)}
+#s7 .priv{margin-top:18px;font-size:24px;color:var(--mute)}
+#s7 .cur{left:560px;top:860px;width:40px;z-index:8}
+#s7.is-active .cur{animation:clickmove 1.1s var(--ease) .7s both}
+@keyframes clickmove{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}80%{transform:translate(260px,-260px)}88%{transform:translate(260px,-260px) scale(.8)}100%{opacity:1;transform:translate(260px,-260px) scale(1)}}
+#s7 .arrow{left:892px;top:620px;width:136px;text-align:center;font-size:27px;font-weight:700;color:var(--mid)}
+
+/* 6 — demo: three amounts, statuses that move on */
+#s8 .cards{left:120px;top:300px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+#s8 .card{padding:30px 32px 34px;height:430px;display:flex;flex-direction:column}
+#s8 .card .num-xl{font-size:88px;margin:22px 0 14px}
+#s8 .card h3{font-size:38px;color:var(--head);line-height:1.15}
+#s8 .card p{margin-top:auto;font-size:28px;color:var(--mid);font-weight:600}
+#s8 .card.hot{border-color:var(--pink)}
+#s8 .card.hot .num-xl{color:var(--pink)}
+#s8 .card.good{background:var(--ice)}
+#s8 .flow{left:120px;top:800px;width:1680px;display:flex;align-items:center;gap:22px;font-size:31px;color:var(--ink)}
+#s8 .flow span{font-size:29px;font-weight:700;padding:10px 18px;border:3px solid var(--navy);color:var(--navy)}
+#s8.is-active .flow span{animation:stp 3.6s steps(1) infinite;animation-delay:calc(var(--k) * 1.2s + 1.6s)}
+@keyframes stp{0%{background:var(--navy);color:var(--white)}33%,100%{background:transparent;color:var(--navy)}}
+#s8 .flow i{display:block;width:40px;border-top:4px dashed var(--sky)}
+#s8 .flow em{margin-left:18px;color:var(--ink);font-size:30px}
+
+/* 7 — demo: a legal text goes through the chain */
+#s9 .steps{left:120px;top:320px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:56px}
+#s9 .st{padding:26px 26px 28px;height:370px;display:flex;flex-direction:column;gap:12px}
+#s9 .st .k{font-size:27px;font-weight:700;color:var(--mid)}
+#s9 .st h3{font-size:35px;color:var(--head);line-height:1.15}
+#s9 .st p{font-size:28px;line-height:1.35;color:var(--fg)}
+#s9 .st .num-xl{font-size:60px;margin-top:auto}
+#s9 .st.hot .num-xl{color:var(--pink)}
+#s9.is-active .st{animation:a-rise .8s var(--ease) both,lit 1.2s ease-out both;animation-delay:calc(var(--k) * 150ms + 200ms),calc(var(--k) * 800ms + 1000ms)}
+#s9 .lk{top:493px;width:56px}
+#s9 .pkt{left:140px;top:280px;width:56px}
+#s9.is-active .pkt{animation:pkt 3.2s var(--ease) 1s both}
+@keyframes pkt{0%{opacity:0;transform:translateX(0)}8%{opacity:1}92%{opacity:1;transform:translateX(1560px)}100%{opacity:0;transform:translateX(1580px)}}
+#s9 .band{left:120px;top:760px;width:1680px;font-size:36px;padding:24px 32px}
+
+/* 10 — preuve */
+#s10 .pl{left:120px;top:280px;width:820px}
+#s10 .pr{left:1000px;top:280px;width:800px;padding:24px 30px 26px}
+#s10 .mrow{margin-top:24px}
+#s10 .mrow .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+#s10 .mrow .lab b{font-size:34px;color:var(--head)}
+#s10 .mrow .lab span{font-size:29px;color:var(--navy);font-weight:700}
+#s10 .mrow .lab span.bad{color:var(--pink)}
+#s10 .meter.dim i{background:var(--pale)}
+#s10 .meter.dim i.off{outline-color:var(--pink);background:transparent}
+#s10 .ladder{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+#s10 .rung{display:grid;grid-template-columns:46px 1fr auto;gap:16px;align-items:center;font-size:28px;line-height:1.3}
+#s10 .rung .n{font-size:27px;font-weight:800;color:var(--navy);background:var(--ice);border:3px solid var(--navy);width:46px;height:46px;display:grid;place-items:center}
+#s10 .rung b{font-size:34px;font-weight:800;color:var(--navy);white-space:nowrap}
+#s10 .rung.top{background:var(--ice);padding:12px 14px;margin:0 -14px}
+#s10 .rung.top b{font-size:56px}
+#s10 .ci{margin-top:12px}
+#s10 .proofs{left:120px;top:830px;display:flex;flex-direction:column;gap:14px}
+#s10 .det{left:1600px;top:700px}
+
+/* 11 — valeur */
+#s11 .cl{left:120px;top:300px;width:740px;height:470px;padding:30px 36px}
+#s11 .kp{left:920px;top:300px;width:880px;height:470px;padding:30px 36px}
+#s11 .price{font-size:36px;font-weight:700;color:var(--head);margin:10px 0 0}
+#s11 .cl .num-xl{font-size:160px;margin:22px 0 8px}
+#s11 .cl p{font-size:29px;line-height:1.35}
+#s11 .bars{position:absolute;left:36px;right:36px;top:130px;height:260px}
+#s11 .bz{position:absolute;left:0;right:0;top:200px;border-top:3px solid var(--navy)}
+#s11 .yb{position:absolute;width:150px;background:var(--navy);transform-origin:bottom}
+#s11 .yb.neg{background:var(--pink);transform-origin:top}
+#s11.is-active .yb{animation:grow .9s var(--ease) both;animation-delay:calc(var(--k) * 300ms + 700ms)}
+#s11 .yl{position:absolute;width:190px;text-align:center;font-size:25px;color:var(--ink)}
+#s11 .yl b{display:block;font-size:31px;color:var(--navy)}
+#s11 .marg{position:absolute;left:36px;top:130px;font-size:25px;color:var(--mute)}
+#s11 .marg b{display:block;font-size:46px;font-weight:800;color:var(--navy)}
+#s11 .band{left:120px;top:810px;width:1680px;font-size:36px;padding:24px 32px}
+
+/* 12 — ce que Mouse ne fera jamais : cartes qui pivotent, tampon */
+#s12 .cards{left:120px;top:290px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+#s12 .card{padding:34px 34px 36px;height:530px;display:flex;flex-direction:column;gap:20px;position:relative}
+#s12 .card .no{position:absolute;right:26px;top:26px;font-size:27px;font-weight:800;color:var(--pink);border:3px solid var(--pink);padding:6px 12px}
+#s12 .card h3{font-size:45px;line-height:1.12;color:var(--head)}
+#s12 .card p{font-size:31px;line-height:1.35;color:var(--fg)}
+#s12 .card small{margin-top:auto;font-size:26px;color:var(--mid);line-height:1.4;font-weight:600}
+
+/* 13 — demande */
+#s13 .kicker{left:120px;top:120px}
+#s13 .ask{left:120px;top:165px;width:1380px}
+#s13 .nums{left:120px;top:420px;display:flex;gap:70px}
+#s13 .nums div .num-xl{font-size:96px;display:block}
+#s13 .nums div span.l{display:block;font-size:28px;color:var(--mute);margin-top:10px}
+#s13 .repo{left:1120px;top:420px;width:680px;padding:24px 28px;border:3px solid var(--navy);background:#fff}
+#s13 .repo .kicker{position:static}
+#s13 .repo b{display:block;font-family:var(--f-mono);font-size:27px;color:var(--navy);margin:10px 0 8px}
+#s13 .repo code{font-family:var(--f-mono);font-size:25px;color:var(--mid)}
+#s13 .det{left:1590px;top:40px}
+#s13 .track{left:120px;top:650px}
+#s13 .ms{top:800px;width:360px;font-size:27px;color:var(--ink)}
+#s13 .ms b{display:block;font-size:31px;font-weight:800;color:var(--mid)}
+
+/* Annexes */
+#a0 .kicker{left:120px;top:150px}
+#a0 h2{left:120px;top:195px;width:1400px;font-size:110px}
+#a0 .idx{left:120px;top:470px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:14px 60px}
+#a0 .idx a{display:flex;gap:20px;align-items:baseline;font-size:36px;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ice);padding:12px 0;cursor:pointer}
+#a0 .idx a span{font-size:31px;font-weight:800;color:var(--mid);min-width:56px}
+#a0 .det{left:1600px;top:90px}
+.ax .qa{position:absolute;left:120px;top:48px}
+.ax .ttl{top:88px}
+.ax .lead2{left:120px;top:250px;width:1680px;font-size:34px;line-height:1.35;color:var(--fg)}
+#a1 .tbl{position:absolute;left:120px;top:320px;width:1680px}
+#a2 .hb{left:120px;top:330px;width:1680px;display:flex;flex-direction:column;gap:18px}
+#a2 .hr{display:grid;grid-template-columns:520px 1fr 120px;gap:24px;align-items:center;font-size:31px}
+#a2 .hr .tr{height:42px;background:var(--ice);position:relative}
+#a2 .hr .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--pink);transform-origin:left}
+#a2.is-active .hr .tr i{animation:growx 1s var(--ease) both;animation-delay:calc(var(--k) * 120ms + 500ms)}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#a2 .hr b{font-size:36px;color:var(--pink);text-align:right}
+#a2 .hr.me{font-weight:700;color:var(--navy)}
+#a2 .hr.me b{color:var(--navy)}
+#a2 .note{left:120px;top:800px;width:1680px}
+#a3 .lad{left:120px;top:330px;width:1000px;display:flex;flex-direction:column;gap:18px}
+#a3 .lr{display:grid;grid-template-columns:56px 1fr 200px;gap:20px;align-items:center;border:3px solid var(--navy);padding:16px 20px;background:#fff}
+#a3 .lr .n{font-size:29px;font-weight:800;color:var(--navy);background:var(--ice);border:3px solid var(--navy);width:56px;height:56px;display:grid;place-items:center}
+#a3 .lr h3{font-size:32px;color:var(--head);line-height:1.15}
+#a3 .lr p{font-size:26px;color:var(--mute);margin-top:4px}
+#a3 .lr b{font-size:44px;font-weight:800;color:var(--navy);text-align:right}
+#a3 .lr.top{background:var(--ice)}
+#a3 .rs{left:1200px;top:330px;width:600px}
+#a3 .rs .tbl{width:600px;font-size:26px}
+#a4 .sheet{left:120px;top:250px;width:1680px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:30px}
+#a4 .card{padding:22px 26px 24px}
+#a4 .card .kicker{font-size:27px;margin-bottom:10px}
+#a4 .card p,#a4 .card li{font-size:27px;line-height:1.36}
+#a4 .card ol{padding-left:30px;display:flex;flex-direction:column;gap:8px}
+#a4 .card code{font-family:var(--f-mono);font-size:24px;color:var(--cobalt)}
+#a4 .stack{display:flex;flex-direction:column;gap:24px}
+#a4 .ver{left:120px;top:880px;display:flex;gap:22px}
+#a5 .tbl{position:absolute;left:120px;top:250px;width:1160px;font-size:26px}
+#a5 .tbl td{padding:9px 14px}
+#a5 .lbl{left:1330px;top:250px;width:470px;padding:24px 28px}
+#a5 .lbl h3{font-size:34px;color:var(--head);margin:8px 0 12px}
+#a5 .lbl .mrow{margin-top:16px}
+#a5 .lbl .mrow span{display:flex;justify-content:space-between;font-size:25px;color:var(--ink);margin-bottom:6px}
+#a5 .lbl .tr{height:26px;background:var(--ice);position:relative}
+#a5 .lbl .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--navy)}
+#a5 .lbl .tr i.k{background:var(--pale)}
+#a6 .tiles{left:120px;top:260px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+#a6 .tile{padding:22px 26px 26px;height:320px;display:flex;flex-direction:column}
+#a6 .tile .num-xl{font-size:60px;margin:18px 0 12px}
+#a6 .tile p{font-size:27px;line-height:1.35}
+#a6 .sc{left:120px;top:620px;width:1100px}
+#a6 .stop{left:1280px;top:620px;width:520px;padding:22px 26px;background:var(--ice);color:var(--ink);border-left:10px solid var(--pink)}
+#a6 .stop .kicker{color:var(--pink);margin-bottom:8px}
+#a6 .stop li{font-size:28px;line-height:1.4;list-style:none;padding-left:24px;position:relative;margin-top:8px}
+#a6 .stop li::before{content:"";position:absolute;left:0;top:12px;width:11px;height:11px;background:var(--pink)}
+#a7 .srcs{left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+#a7 .card{padding:22px 26px 24px;height:230px}
+#a7 .card .kicker{font-size:26px}
+#a7 .card h3{font-size:36px;color:var(--head);margin:6px 0 8px}
+#a7 .card p{font-size:27px;line-height:1.35;color:var(--fg)}
+#a7 .keys{left:120px;top:820px;width:1680px;display:flex;gap:18px;flex-wrap:wrap}
+#a8 .cols{left:120px;top:270px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+#a8 .card{padding:28px 30px 30px;height:600px}
+#a8 .card h3{font-size:38px;color:var(--head);margin:10px 0 18px}
+#a8 .card ul{list-style:none;display:flex;flex-direction:column;gap:16px}
+#a8 .card li{font-size:29px;line-height:1.35;padding-left:24px;position:relative}
+#a8 .card li::before{content:"";position:absolute;left:0;top:12px;width:11px;height:11px;background:var(--sky)}
+#a8 .card small{display:block;margin-top:4px;font-size:24px;color:var(--mid)}
+
+/* 2 (fusion) */
+#s2 .node{top:300px;height:180px;padding:20px 24px;gap:6px}
+#s2 .node h3{font-size:32px!important;line-height:1.1}
+#s2 .node p{font-size:24px!important;line-height:1.3}
+#s2 .node canvas{width:44px!important;height:auto!important}
+#s2 .pipe{top:384px}
+#s2 .big{left:110px;top:590px;font-size:230px}
+#s2 .cap{left:720px;top:610px;width:1080px}
+#s2 .cap .src{margin-top:14px}
+#s2 .band{top:850px;padding:20px 30px}
+/* 3 (fusion) */
+#s4 .side{left:1220px;top:310px;width:580px}
+#s4 .verbs3{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+#s4 .verbs3 div{border-left:8px solid var(--navy);padding:6px 0 6px 20px}
+#s4 .verbs3 b{display:block;font-size:40px;font-weight:800;color:var(--navy)}
+#s4 .verbs3 span{display:block;font-size:28px;line-height:1.3;color:var(--ink)}
+#s4 .side .oks{margin-top:34px}
+/* mascotte plus grande */
+#s1 .det{left:1360px;top:250px}
+#s6 .det{left:350px;top:452px}
+#s10 .det{left:840px;top:680px}
+#s13 .det{left:1600px;top:60px}
+#a0 .det{left:1610px;top:80px}
+
+
+/* last slide: next steps */
+#s13 .nx-k{left:120px;top:630px}
+#s13 .nx{left:120px;top:680px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 30px}
+#s13 .nx div{display:flex;gap:16px;align-items:center;border:3px solid var(--pale);background:#fff;padding:14px 18px}
+#s13 .nx b{flex:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--navy);background:var(--ice);border:3px solid var(--navy)}
+#s13 .nx span{font-size:25px;line-height:1.25;color:var(--ink)}
+
+/* light footer: no logo, team or topic; only the repository link (technical slides) and the page number */
+.foot .l{display:none}
+
+/* mascot placement helpers */
+.bubble.r::before{left:auto;right:26px}
+.bubble.r::after{left:auto;right:14px}
+#s9 .walk{animation:none}
+#s9.is-active .walk{animation:walk 3.2s var(--ease) .8s both}
+@keyframes walk{from{transform:translateX(0)}to{transform:translateX(1520px)}}
+#s11 .cl,#s11 .kp{height:470px}
+#s11 .band{width:1500px;top:800px;font-size:30px!important;padding:20px 28px}
+/* thank-you slide */
+#ty .thx{left:120px;top:230px;font-size:200px}
+#ty .qs{left:120px;top:470px;font-size:96px}
+#ty .repo-l{left:120px;top:640px;font-family:var(--f-mono);font-size:34px;color:var(--navy)}
+#ty .app-l{left:120px;top:700px}
+#ty .bands{left:0;bottom:0}
+#ty .foot{display:none}
+
+/* slide 1: pixel logo */
+#s1 .left{top:190px}
+#s1 .logo-word{display:block}
+#s1 .tag{margin-top:46px;font-size:56px}
+</style>
+</head>
+<body>
+<div id="stage" data-theme="white">
+
+<!-- ═══════════════ 1 · TITLE ═══════════════ -->
+<section class="slide t-white" id="s1" data-title="Mouse" data-time="0:00–0:05"
+  data-notes="Nawfel · 9 words. Good morning. We're Team 01, and this is Mouse.">
+  <div class="abs left">
+    <canvas class="px logo-word" data-px="word" style="width:930px"></canvas>
+    <p class="h-m tag" data-split style="--d:900">Audit-ready <em>by design.</em></p>
+  </div>
+  <p class="abs team" data-a="rise" style="--d:1000"><span>Team 01</span>Nawfel B. · Julien R. · Alexandre G. · Mizaan K. · Paul-Élie P. · Bryan B.</p>
+  <canvas class="abs px bands" data-px="bands" data-w="96" data-h="5" style="width:1920px"></canvas>
+  <div class="abs det" style="left:1120px;top:120px"><canvas class="px" data-px="detective" data-anim="scan" style="width:330px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 2 · PROBLEM + 56 % ═══════════════ -->
+<section class="slide t-white" id="s2" data-title="Problem" data-time="0:05–0:35"
+  data-notes="Nawfel · 67 words. Since September, large and mid-sized French companies send their invoices through approved platforms, and every company receives them that way. So the tax administration now sees VAT data almost in real time. And it already uses data to choose its targets: in 2024, fifty-six percent of company tax audits were selected with AI and data-mining. Yet most companies still check their VAT once a year, by hand.">
+  <h2 class="abs h-l ttl" data-split>Since 1 September 2026, <em>the administration receives your invoices</em></h2>
+  <div class="abs card node" style="left:120px;--d:300" data-a="rise"><canvas class="px" data-px="icon" data-icon="doc" style="width:56px"></canvas><h3>Company</h3><p>issues and receives e-invoices</p></div>
+  <canvas class="abs px pipe" data-px="pipe" data-w="52" style="left:540px;width:210px"></canvas>
+  <div class="abs card node" style="left:750px;--d:450" data-a="rise"><canvas class="px" data-px="icon" data-icon="tag" style="width:56px"></canvas><h3>Approved platform</h3><p>forwards each invoice and payment</p></div>
+  <canvas class="abs px pipe" data-px="pipe" data-w="52" style="left:1170px;width:210px"></canvas>
+  <div class="abs card node admin" style="left:1380px"><span class="live"><i></i>live</span><canvas class="px" data-px="icon" data-icon="search" style="width:56px"></canvas><h3>Tax administration</h3><p>receives the data almost in real time</p></div>
+  <p class="abs big num-xl" data-count="56" data-suf="%" style="--d:900">56%</p>
+  <div class="abs cap" data-a="rise" style="--d:1000"><p class="h-m">of company tax audits were selected with <em>AI and data-mining</em> in 2024</p><p class="src">DGFiP, annual performance report 2024 · 52 % in 2022</p></div>
+  <div class="abs band" data-a="wipe" style="--d:1600"><canvas class="px" data-px="icon" data-icon="clock" style="width:48px"></canvas><span>Most companies still check their VAT <b>once a year, by hand.</b></span></div>
+  <div class="abs det" style="left:470px;top:534px"><canvas class="px" data-px="detective" data-anim="peek" style="width:160px"></canvas></div>
+</section>
+
+
+
+<!-- ═══════════════ 3 · IDEA + MOUSE ═══════════════ -->
+<section class="slide t-white" id="s4" data-title="Mouse" data-time="0:35–1:05"
+  data-notes="Nawfel · 57 words. Our insight: you don't need to guess the administration's algorithm. From your own e-invoices, you can rebuild the VAT return the administration can rebuild, and compare it with what you filed and what you booked. That's Mouse, a module for KPMG Digital Gateway. It anticipates the gaps, explains each one, and a KPMG lawyer signs the fix.">
+  <h2 class="abs h-l ttl" data-split>Mouse rebuilds the VAT return <em>the administration can rebuild</em></h2>
+  <div class="abs tri">
+    <svg viewBox="0 0 1000 640" preserveAspectRatio="none">
+      <line pathLength="1" data-a="draw" style="--d:200" x1="500" y1="60" x2="160" y2="560"/>
+      <line pathLength="1" data-a="draw" style="--d:500" x1="160" y1="560" x2="840" y2="560"/>
+      <line pathLength="1" data-a="draw" style="--d:800" x1="840" y1="560" x2="500" y2="60"/>
+      <line class="c" x1="500" y1="60" x2="500" y2="395"/><line class="c" x1="160" y1="560" x2="400" y2="460"/><line class="c" x1="840" y1="560" x2="600" y2="460"/>
+    </svg>
+    <div class="vx card" style="left:335px;top:0;--d:150" data-a="pop"><b>E-invoices</b><span>what was invoiced</span></div>
+    <div class="vx card" style="left:0;top:500px;--d:450" data-a="pop"><b>VAT return (CA3)</b><span>what was filed</span></div>
+    <div class="vx card" style="left:670px;top:500px;--d:750" data-a="pop"><b>Accounts (FEC)</b><span>what was booked</span></div>
+    <div class="mirror" data-a="stamp" style="--d:1300"><b>Mirror return</b><span>rebuilt every month</span></div>
+  </div>
+  <div class="abs side">
+    <p class="kicker" data-a="rise" style="--d:400">A KPMG Digital Gateway module</p>
+    <div class="verbs3">
+      <div data-a="left" style="--d:1500"><b>Anticipate</b><span>see each gap the administration could see</span></div>
+      <div data-a="left" style="--d:1700"><b>Explain</b><span>link it to its invoices and entries</span></div>
+      <div data-a="left" style="--d:1900"><b>Fix</b><span>a correction signed by a KPMG lawyer</span></div>
+    </div>
+    <div class="oks" data-a="rise" style="--d:2200"><span class="ok">Uses data the administration already has</span><span class="ok">Does not predict audits</span></div>
+  </div>
+  <div class="abs det" style="left:560px;top:449px"><canvas class="px" data-px="detective" data-anim="scan" style="width:150px"></canvas></div>
+</section>
+
+
+
+<!-- ═══════════════ 4 · DEMO — MIRROR RETURN ═══════════════ -->
+<section class="slide t-white" id="s6" data-title="Demo · February" data-time="1:05–1:30" data-repo="prototype/out/REPORT.md"
+  data-notes="Alexandre · 48 words. Let's look at Acme: a fictitious company, but files in the real formats. Mouse rebuilds the deductible VAT for every month. In February, the filed return deducts 182,000 euros more than the invoices and the books support. Every other bar is a known anomaly, traced to its invoices.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: Acme, a fictitious company in real file formats</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>In February, Acme deducted VAT <em>with no invoice behind it</em></h2>
+  <div class="abs chart">
+    <p class="axis">Deductible VAT: filed return minus mirror return, per month</p>
+    <div class="zero"></div>
+    <!-- échelle : 290 px = 182 000 € -->
+    <div class="col" style="left:0"><div class="bar dn" style="top:360px;height:134px;--k:0"></div><p class="an" style="top:500px">A09</p><p class="mo">Sep</p></div>
+    <div class="col" style="left:98px"><div class="bar up" style="top:345px;height:15px;--k:1"></div><p class="an" style="top:314px">A08·A15</p><p class="mo">Oct</p></div>
+    <div class="col" style="left:196px"><p class="mo">Nov</p></div>
+    <div class="col" style="left:294px"><div class="bar dn" style="top:360px;height:145px;--k:3"></div><p class="an" style="top:511px">A09·A15</p><p class="mo">Dec</p></div>
+    <div class="col" style="left:392px"><p class="mo">Jan</p></div>
+    <div class="col" style="left:490px"><div class="bar up hot" style="top:70px;height:290px;--k:5"></div><p class="mo" style="color:var(--pink);font-weight:800">Feb</p></div>
+    <div class="col" style="left:588px"><div class="bar dn" style="top:360px;height:131px;--k:6"></div><p class="an" style="top:497px">A09·A05</p><p class="mo">Mar</p></div>
+    <div class="col" style="left:686px"><div class="bar dn" style="top:360px;height:5px;--k:7"></div><p class="an" style="top:372px">A06</p><p class="mo">Apr</p></div>
+    <div class="col" style="left:784px"><div class="bar dn" style="top:360px;height:4px;--k:8"></div><p class="an" style="top:372px">A07</p><p class="mo">May</p></div>
+    <div class="col" style="left:882px"><div class="bar dn" style="top:360px;height:134px;--k:9"></div><p class="an" style="top:500px">A09</p><p class="mo">Jun</p></div>
+    <div class="col" style="left:980px"><div class="bar dn" style="top:360px;height:4px;--k:10"></div><p class="an" style="top:372px">A11</p><p class="mo">Jul</p></div>
+    <div class="col" style="left:1078px"><div class="bar dn" style="top:360px;height:134px;--k:11"></div><p class="an" style="top:500px">A09</p><p class="mo">Aug</p></div>
+    <p class="feb" data-a="pop" style="--d:1500;left:590px;top:56px">+182,000 €</p>
+  </div>
+  <div class="abs sweep"></div>
+  <div class="abs fig">
+    <p class="kicker" data-a="rise" style="--d:400">Deductible VAT, February 2027</p>
+    <div class="row" data-a="rise" style="--d:600"><span>Filed return</span><b>371,977 €</b></div>
+    <div class="row" data-a="rise" style="--d:750"><span>Mirror return</span><b>189,977 €</b></div>
+    <div class="row gap" data-a="rise" style="--d:900"><span>Gap</span><b data-count="182000" data-sep data-pre="+" data-suf=" €">+182,000 €</b></div>
+    <span class="ok" data-a="rise" style="--d:1100">Rules on when VAT is due and on supplier coverage applied</span>
+    <p class="small" data-a="fade" style="--d:1300">14,618 FEC lines, 2,609 e-invoices, 12 returns. The other bars are known anomalies.</p>
+  </div>
+  <div class="abs det" style="left:470px;top:509px"><canvas class="px" data-px="detective" data-anim="found" style="width:150px"></canvas></div>
+  <p class="bubble r" data-a="pop" style="--d:1800;left:150px;top:445px">February?!</p>
+</section>
+
+<!-- ═══════════════ 5 · DEMO — CLIENT / LAWYER ═══════════════ -->
+<section class="slide t-white" id="s7" data-title="Demo · client and lawyer" data-time="1:30–1:50"
+  data-notes="Alexandre · 37 words. The client only sees the data gap: no legal label, no risk score. One click, and the lawyer sees the rule, the sources and the legal basis, and qualifies it. That part is a privileged legal opinion.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: the same gap, seen by two people</p>
+  <p class="status scr" data-a="fade"><i></i>scripted screens, computed figures</p>
+  <h2 class="abs h-l ttl" data-split>The client sees the gap, <em>the lawyer qualifies it</em></h2>
+  <div class="abs fr" style="left:120px;--d:200" data-a="rise">
+    <div class="tb"><span>Mouse · Acme</span><span class="tg">CLIENT</span></div>
+    <div class="in">
+      <p class="kicker" style="margin-bottom:8px">Your gaps this month</p>
+      <div class="ln g"><span>Deductible VAT, Feb 2027</span><b>+182,000 €</b></div>
+      <div class="ln"><span>Invoices found in the flows</span><b>none</b></div>
+      <div class="ln"><span>Entries found in the books</span><b>none</b></div>
+      <span class="pill">Status: with your KPMG lawyer</span>
+      <p class="nolab">No legal qualification on the client side.</p>
+    </div>
+  </div>
+  <canvas class="abs px cur" data-px="arrow" style="width:40px"></canvas>
+  <div class="abs fr" style="left:1040px;--d:2000" data-a="right">
+    <div class="tb"><span>Mouse · lawyer workspace</span><span class="tg">KPMG LAWYER</span></div>
+    <div class="in">
+      <div class="kv">
+        <span>Rule</span><b>T02, version <span class="mono" style="font-size:25px;color:var(--navy);padding:0">2027.01-v0.1</span></b>
+        <span>Sources</span><div>no invoice in the flows, no entry in the books</div>
+        <span>Legal basis</span><b>CIBS L. 221-2 and L. 222-2 (former CGI art. 271)</b>
+        <span>Qualification</span><div>deduction without invoice: repay with interest</div>
+      </div>
+      <div class="btns"><span>Validate</span><span>Amend</span><span>Reject</span></div>
+      <p class="priv">Privileged consultation (law 71-1130, art. 66-5)</p>
+    </div>
+  </div>
+  <div class="abs det" style="left:885px;top:560px"><canvas class="px" data-px="detective" data-anim="point" style="width:130px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 6 · DEMO — FINDINGS ═══════════════ -->
+<section class="slide t-white" id="s8" data-title="Demo · findings" data-time="1:50–2:10" data-repo="business/BUSINESS-CASE.md"
+  data-notes="Alexandre · 33 words. Over one year at Acme: 182,000 euros to repay, 2.1 million of EU purchases never self-assessed, and 9,090 euros of VAT Acme can get back. Each gap keeps a status until it's fixed.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: Acme, fiscal year 2026–2027</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>Three findings at Acme, <em>each with a next step</em></h2>
+  <div class="abs cards">
+    <div class="card hot" data-a="rise" style="--d:300"><canvas class="px" data-px="icon" data-icon="warn" style="width:64px"></canvas><p class="num-xl" data-count="182000" data-sep data-suf=" €">182,000 €</p><h3>deducted without an invoice</h3><p>to repay before an audit</p></div>
+    <div class="card" data-a="rise" style="--d:450"><canvas class="px" data-px="icon" data-icon="doc" style="width:64px"></canvas><p class="num-xl" data-count="2.1" data-dec="1" data-suf=" M€">2.1 M€</p><h3>of EU purchases not self-assessed</h3><p>fine of about 21,000 €</p></div>
+    <div class="card good" data-a="rise" style="--d:600"><canvas class="px" data-px="icon" data-icon="check" style="width:64px"></canvas><p class="num-xl" data-count="9090" data-sep data-suf=" €">9,090 €</p><h3>of VAT Acme can recover</h3><p>forgotten deductions, VAT declared twice</p></div>
+  </div>
+  <div class="abs flow" data-a="rise" style="--d:1000"><span style="--k:0">To review</span><i></i><span style="--k:1">Qualified</span><i></i><span style="--k:2">Fixed</span><em>Each gap keeps a status until it is fixed.</em></div>
+  <div class="abs det" style="left:1680px;top:723px"><canvas class="px" data-px="detective" data-anim="clipboard" style="width:120px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 7 · DEMO — LAW TO TEST ═══════════════ -->
+<section class="slide t-white" id="s9" data-title="Demo · law to test" data-time="2:10–2:35" data-repo="prototype/law_to_test/"
+  data-notes="Alexandre · 56 words. When the law changes, the AI drafts the new test. We tried it on a real VAT rule: two minutes, and it caught, to the euro, an anomaly our own engine had got wrong. A lawyer and a data analyst sign it before it runs. We repeated it on ten more rules: ten out of ten.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: a real VAT rule</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>When a VAT rule changes, <em>the AI drafts the test</em></h2>
+  <div class="abs steps">
+    <div class="card st" style="--k:0"><span class="k">1 · The law</span><h3>CGI art. 269-2 d</h3><p>when VAT on purchases from other EU countries becomes due</p></div>
+    <div class="card st" style="--k:1"><span class="k">2 · The AI</span><h3>writes the test</h3><p class="num-xl" data-count="132" data-clock>2 min 12 s</p></div>
+    <div class="card st" style="--k:2"><span class="k">3 · Two signatures</span><h3>VAT lawyer and data analyst</h3><p>The test runs for clients only once both have signed.</p></div>
+    <div class="card st hot" style="--k:3"><span class="k">4 · The result</span><h3>finds the exact amount that our engine had wrong</h3><p class="num-xl">−7,700 €</p></div>
+  </div>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:498px"></canvas>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:932px"></canvas>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:1366px"></canvas>
+  <div class="abs band" data-a="wipe" style="--d:3000">Repeated on 10 other real rules, with test cases written beforehand: <b>10 of 10 rules, 44 of 44 cases.</b></div>
+  <div class="abs det walk" style="left:150px;top:194px"><canvas class="px" data-px="detective" data-anim="carry" style="width:110px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 8 · RESULTS ═══════════════ -->
+<section class="slide t-white" id="s10" data-title="Results" data-time="2:35–3:15" data-repo="prototype/out/REPORT.md"
+  data-notes="Paul-Élie · 86 words. The prototype runs. On our own test set, it finds all fifteen anomalies, with no false alarm. A classic review, books against returns, misses seven. Without our VAT rules, you'd get 154 false alarms. But we wrote that test set ourselves. So we froze the engine and had independent AI agents write blind tests, with no access to our code. First version: four out of ten. We analysed every miss, fixed the engine, froze it again, and a new blind test gave nine out of twelve.">
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>Tested on our data, <em>then on tests we did not write</em></h2>
+  <div class="abs pl">
+    <p class="kicker" data-a="rise" style="--d:200">Our test set: 15 anomalies</p>
+    <div class="mrow" data-a="rise" style="--d:300"><div class="lab"><b>Mouse</b><span>15/15, no false alarm</span></div><div class="meter big" data-cells="15" data-on="15"></div></div>
+    <div class="mrow" data-a="rise" style="--d:450"><div class="lab"><b>Classic review (books vs return)</b><span class="bad">misses 7</span></div><div class="meter big dim" data-cells="15" data-on="8"></div></div>
+    <div class="mrow" data-a="rise" style="--d:600"><div class="lab"><b>Without our VAT rules</b><span class="bad">154 false alarms</span></div><div class="meter big pink" data-cells="15" data-on="15"></div></div>
+  </div>
+  <div class="abs card pr" data-a="rise" style="--d:400">
+    <p class="kicker">Blind tests written by independent AI agents, with no access to our code</p>
+    <div class="ladder">
+      <div class="rung" data-a="left" style="--d:700"><span class="n">1</span><span>Engine frozen (SHA-256 fingerprint)</span><b></b></div>
+      <div class="rung" data-a="left" style="--d:1100"><span class="n">2</span><span>Blind test 1, version V0</span><b>4/10</b></div>
+      <div class="rung" data-a="left" style="--d:1500"><span class="n">3</span><span>Each miss analysed: 6 fixes, 3 new tests, frozen again</span><b></b></div>
+      <div class="rung top" data-a="left" style="--d:1900"><span class="n">4</span><span>Blind test 2, version V0.1, new agent</span><b>9/12</b></div>
+    </div>
+    <p class="src ci" data-a="fade" style="--d:2100">Precision 82 % (95 % CI 59–94 %), recall 75 % (47–91 %)</p>
+  </div>
+  <div class="abs proofs">
+    <span class="ok" data-a="stamp" style="--d:2400">2,609 e-invoices valid against UBL 2.1 and EN 16931</span>
+    <span class="ok" data-a="stamp" style="--d:2700">Accounting file (FEC) passes the DGFiP's official tester</span>
+  </div>
+  <div class="abs det" style="left:880px;top:813px"><canvas class="px" data-px="detective" data-anim="stamp" style="width:120px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 9 · VALUE ═══════════════ -->
+<section class="slide t-white" id="s11" data-title="Value" data-time="3:15–3:45" data-repo="business/"
+  data-notes="Bryan · 60 words. For the client, a Check costs 12,500 euros. On Acme, it returns about 2.8 times its price: VAT recovered, interest avoided, time saved. For KPMG, subscriptions from 15 to 70 thousand euros a year, a gross margin around 80 percent, and break-even in year two. And what a software vendor can't copy: a VAT test library signed by KPMG lawyers.">
+  <h2 class="abs h-l ttl" data-split>What Mouse is worth <em>to the client and to KPMG</em></h2>
+  <div class="abs card cl bar-top" data-a="rise" style="--d:300">
+    <p class="kicker">For the client</p>
+    <p class="price">Mouse Check: 12,500 €</p>
+    <p class="num-xl" data-count="2.8" data-dec="1" data-suf="×">2.8×</p>
+    <p>value for Acme divided by price (prudent case)</p>
+    <p class="small">VAT recovered, interest avoided, finance team time</p>
+  </div>
+  <div class="abs card kp bar-top" data-a="rise" style="--d:450">
+    <p class="kicker">For KPMG, central case</p>
+    <p class="price">Readiness: 15–70 k€ a year</p>
+    <div class="marg">gross margin<b>79–84 %</b></div>
+    <div class="bars">
+      <div class="bz"></div>
+      <div class="yb neg" style="left:40px;top:200px;height:31px;--k:0"></div>
+      <div class="yb" style="left:320px;top:162px;height:38px;--k:1"></div>
+      <div class="yb" style="left:600px;top:-40px;height:240px;--k:2"></div>
+      <p class="yl" style="left:20px;top:240px"><b>−544 k€</b>year 1</p>
+      <p class="yl" style="left:300px;top:212px"><b>+655 k€</b>year 2</p>
+      <p class="yl" style="left:580px;top:212px"><b>+4.1 M€</b>year 3</p>
+    </div>
+  </div>
+  <div class="abs band" data-a="wipe" style="--d:1600">What a software vendor cannot copy: <b>the KPMG VAT test library</b>, signed by lawyers and versioned.</div>
+  <div class="abs det" style="left:1655px;top:760px"><canvas class="px" data-px="detective" data-anim="read" style="width:120px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 10 · WHAT MOUSE WILL NEVER DO ═══════════════ -->
+<section class="slide t-white" id="s12" data-title="Limits" data-time="3:45–4:10"
+  data-notes="Julien · 44 words. Three things Mouse will never do. Train on client data. Predict an audit, or call a company compliant: it shows what was tested, and what wasn't. And qualify a gap without a KPMG lawyer. It's also never sold to public-interest entities audited by KPMG.">
+  <h2 class="abs h-l ttl" data-split>What Mouse <em>will never do</em></h2>
+  <div class="abs cards">
+    <div class="card bar-top" data-a="flip" style="--d:300"><span class="no" data-a="stamp" style="--d:1100">NEVER</span><canvas class="px" data-px="icon" data-icon="lock" style="width:84px"></canvas><h3>Train on client data</h3><p>Models learn only from public or purchased data.</p><small>Each client's data stays in its own partition.</small></div>
+    <div class="card bar-top" data-a="flip" style="--d:550"><span class="no" data-a="stamp" style="--d:1350">NEVER</span><canvas class="px" data-px="icon" data-icon="shield" style="width:84px"></canvas><h3>Predict an audit, or say “compliant”</h3><p>It lists what was tested, and what was not.</p><small>Data gaps only, dated rules, versioned tests.</small></div>
+    <div class="card bar-top" data-a="flip" style="--d:800"><span class="no" data-a="stamp" style="--d:1600">NEVER</span><canvas class="px" data-px="icon" data-icon="gavel" style="width:84px"></canvas><h3>Qualify a gap without a lawyer</h3><p>A KPMG lawyer signs every legal qualification.</p><small>Not sold to public-interest entities audited by KPMG. No success fees.</small></div>
+  </div>
+  <div class="abs det" style="left:1080px;top:70px"><canvas class="px" data-px="detective" data-anim="no" style="width:130px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 11 · OUR ASK ═══════════════ -->
+<section class="slide t-white" id="s13" data-title="Our ask" data-time="4:10–4:35"
+  data-notes="Julien · 50 words. Our ask: a beta with three of your e-invoicing clients, from the second quarter of 2027. Before that, your lawyers review our test sheets, and we time a real VAT review with your team. Everything we showed runs, and it's all on our GitHub. Mouse: audit-ready by design. Thank you.">
+  <p class="abs kicker" data-a="rise">Our ask</p>
+  <h2 class="abs h-l ask" data-split style="--d:100">A beta with <em>3 of your e-invoicing clients</em>, from Q2 2027</h2>
+  <div class="abs nums" data-a="rise" style="--d:600">
+    <div><span class="num-xl">9/12</span><span class="l">on the blind test</span></div>
+    <div><span class="num-xl">2.8×</span><span class="l">client payback</span></div>
+    <div><span class="num-xl">Year 2</span><span class="l">KPMG break-even</span></div>
+  </div>
+  <div class="abs repo" data-a="rise" style="--d:800">
+    <p class="kicker">Code, data and results</p>
+    <b>github.com/Arracheur2Bonnet/mouse</b>
+    <code>python prototype/run.py evaluate</code>
+  </div>
+  <p class="abs kicker nx-k" data-a="rise" style="--d:1000">Next steps after the hackathon</p>
+  <div class="abs nx">
+    <div data-a="rise" style="--d:1100"><b>1</b><span>VAT lawyers review and sign the 11 test sheets</span></div>
+    <div data-a="rise" style="--d:1200"><b>2</b><span>Time a real manual VAT review with your team</span></div>
+    <div data-a="rise" style="--d:1300"><b>3</b><span>3 to 5 interviews with client finance teams</span></div>
+    <div data-a="rise" style="--d:1400"><b>4</b><span>300 real expense labels, tagged by two lawyers</span></div>
+    <div data-a="rise" style="--d:1500"><b>5</b><span>Law-to-test on 10 legal texts, with cases written by lawyers</span></div>
+    <div data-a="rise" style="--d:1600"><b>6</b><span>Engine V0.2, then a new blind test</span></div>
+  </div>
+  <div class="abs det" style="left:1660px;top:272px"><canvas class="px" data-px="detective" data-anim="wave" style="width:130px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 12 · THANK YOU ═══════════════ -->
+<section class="slide t-white" id="ty" data-title="Questions" data-time="4:35–4:50"
+  data-notes="Thank you. Questions: answers are in the appendix that follows (click the index), and in the repository.">
+  <h2 class="abs h-xxl thx" data-split>Thank you.</h2>
+  <p class="abs h-l qs" data-split style="--d:400"><em>Questions?</em></p>
+  <p class="abs repo-l" data-a="rise" style="--d:800">github.com/Arracheur2Bonnet/mouse</p>
+  <div class="abs det" style="left:1340px;top:250px"><canvas class="px" data-px="detective" data-anim="wave" style="width:360px"></canvas></div>
+</section>
+
+<!-- ═══════════════ APPENDIX ═══════════════ -->
+<section class="slide t-white" id="a0" data-title="Appendix" data-time="Q&amp;A"
+  data-notes="Appendix: one slide per likely question. Click a line of the index to jump to it.">
+  <p class="abs kicker" data-a="rise">Appendix</p>
+  <h2 class="abs h-xl" data-split style="--d:100">Answers to <em>likely questions</em></h2>
+  <div class="abs idx" data-a="rise" style="--d:600">
+    <a data-go="a1"><span>A1</span>Doesn't my team already do this?</a>
+    <a data-go="a5"><span>A5</span>Where is the AI, and who decides?</a>
+    <a data-go="a2"><span>A2</span>How do you avoid false alarms?</a>
+    <a data-go="a6"><span>A6</span>Do the numbers hold?</a>
+    <a data-go="a3"><span>A3</span>Isn't your 100 % circular?</a>
+    <a data-go="a7"><span>A7</span>What data, in which format?</a>
+    <a data-go="a4"><span>A4</span>Show me one test in full</a>
+    <a data-go="a8"><span>A8</span>Can it be used against the client?</a>
+  </div>
+  <div class="abs det" style="left:1620px;top:130px"><canvas class="px" data-px="detective" data-anim="think" style="width:150px"></canvas></div>
+  <p class="bubble r" data-a="pop" style="--d:900;left:1575px;top:92px">?</p>
+</section>
+
+<section class="slide t-white ax" id="a1" data-title="A1 · Existing offer" data-time="Q&amp;A" data-repo="docs/"
+  data-notes="Mouse starts from the team's existing tests and makes them executable continuously, on the flows, for every client concerned, with dated law and the consultation. It is a recurring product drawn from the existing offer, built on Digital Gateway.">
+  <p class="qa">Question A1</p>
+  <h2 class="abs h-l ttl" data-split>Doesn't my team <em>already do this?</em></h2>
+  <p class="abs lead2" data-a="rise">Mouse runs your team's tests <b>every month, on the e-invoicing flows, for every client concerned.</b></p>
+  <table class="tbl" data-a="fade" style="--d:300">
+    <tr><th>Building block</th><th>Status</th><th>Owner</th><th>Effort (POC + beta)</th></tr>
+    <tr><td><b>Client access, partitions, Azure hosting</b></td><td><span class="mk y"><i></i>exists in Digital Gateway</span></td><td>Tax Transformation &amp; Technology</td><td>5 person-days</td></tr>
+    <tr><td><b>DG GenAI / Claude</b>: labels, sources, drafts</td><td><span class="mk y"><i></i>platform exists</span></td><td>Data Analytics</td><td>20 person-days</td></tr>
+    <tr><td><b>Contract AI</b>: intra-group agreements</td><td><span class="mk y"><i></i>exists</span></td><td>Data Analytics</td><td>10 person-days</td></tr>
+    <tr><td><b>Connector to approved platforms</b></td><td><span class="mk n"><i></i>to build (simulated)</span></td><td>Data engineering</td><td>30 person-days</td></tr>
+    <tr><td><b>Test engine and mirror return</b></td><td><span class="mk p"><i></i>prototype runs</span></td><td>Data engineering, VAT lawyer</td><td>55 person-days</td></tr>
+    <tr><td><b>Test library</b>: sheets, versions, signatures</td><td><span class="mk p"><i></i>11 sheets written</span></td><td>VAT lawyer</td><td>30 lawyer-days</td></tr>
+    <tr><td><b>Lawyer screen, client view, audit file</b></td><td><span class="mk n"><i></i>to build</span></td><td>Product</td><td>45 person-days</td></tr>
+    <tr><td><b>Data protection, independence, security</b></td><td><span class="mk y"><i></i>existing processes</span></td><td>DPO, Risk Management</td><td>10 person-days</td></tr>
+  </table>
+</section>
+
+<section class="slide t-white ax" id="a2" data-title="A2 · False alarms" data-time="Q&amp;A" data-repo="prototype/out/REPORT.md"
+  data-notes="Goods at delivery, services at payment unless the debit option; payments come from e-reporting and FEC lettering. Without data, the gap is 'not verifiable' and not published. SMEs on paper until 2027: coverage filter per supplier, their purchases are taken from the FEC. Recall stays 100 % in every ablation; only false alarms change.">
+  <p class="qa">Question A2</p>
+  <h2 class="abs h-l ttl" data-split>How do you avoid <em>false alarms?</em></h2>
+  <p class="abs lead2" data-a="rise">Each VAT rule removes false alarms. All 15 anomalies are found in every case.</p>
+  <div class="abs hb" data-a="fade" style="--d:300">
+    <div class="hr"><span>No rules at all</span><div class="tr"><i style="width:100%;--k:0"></i></div><b>154</b></div>
+    <div class="hr"><span>Without the supplier coverage filter</span><div class="tr"><i style="width:92.2%;--k:1"></i></div><b>142</b></div>
+    <div class="hr"><span>Without the rules on when VAT is due</span><div class="tr"><i style="width:6.5%;--k:2"></i></div><b>10</b></div>
+    <div class="hr"><span>Without later corrections</span><div class="tr"><i style="width:2.6%;--k:3"></i></div><b>4</b></div>
+    <div class="hr"><span>Without voluntary non-deduction</span><div class="tr"><i style="width:1.3%;--k:4"></i></div><b>2</b></div>
+    <div class="hr me"><span>Mouse</span><div class="tr"></div><b>0</b></div>
+  </div>
+  <p class="abs src note" data-a="fade" style="--d:900">False alarms on our test set. Same results on 25 other generated datasets (two company profiles).</p>
+</section>
+
+<section class="slide t-white ax" id="a3" data-title="A3 · Circularity" data-time="Q&amp;A" data-repo="prototype/out/REPORT.md"
+  data-notes="Yes, for the reference set, and we say so. That is why we froze the engine and had two blind sets designed by independent AI agents (language models in a separate context, no access to code, tests or project document). Strict scoring: credit only if the added gap equals the anomaly amount. Remaining misses are listed in the report. The real measure will be relevance judged by the lawyer in beta, ≥ 70 %.">
+  <p class="qa">Question A3</p>
+  <h2 class="abs h-l ttl" data-split>Isn't your 100 % <em>circular?</em></h2>
+  <p class="abs lead2" data-a="rise">On our own test set, yes. That is why we added blind tests.</p>
+  <div class="abs lad">
+    <div class="lr" data-a="left" style="--d:300"><span class="n">1</span><div><h3>Our test set</h3><p>15 anomalies and traps, written by us</p></div><b>15/15</b></div>
+    <div class="lr" data-a="left" style="--d:500"><span class="n">2</span><div><h3>Robustness</h3><p>25 datasets, two company profiles</p></div><b>100 %</b></div>
+    <div class="lr" data-a="left" style="--d:700"><span class="n">3</span><div><h3>Blind test 1, frozen V0</h3><p>independent AI agent, strict scoring</p></div><b>4/10</b></div>
+    <div class="lr top" data-a="left" style="--d:900"><span class="n">4</span><div><h3>Blind test 2, frozen V0.1</h3><p>new agent, new seed, precision 82 %</p></div><b>9/12</b></div>
+  </div>
+  <div class="abs rs" data-a="fade" style="--d:600">
+    <p class="kicker" style="margin-bottom:12px">What is real, what is simulated</p>
+    <table class="tbl">
+      <tr><td><b>Engine and 11 tests</b></td><td><span class="mk y"><i></i>real</span></td></tr>
+      <tr><td><b>FEC, flows, returns</b></td><td><span class="mk p"><i></i>real format, fictitious data</span></td></tr>
+      <tr><td><b>Platform connector, VIES</b></td><td><span class="mk n"><i></i>simulated</span></td></tr>
+      <tr><td><b>Legal search, lawyer screen</b></td><td><span class="mk n"><i></i>scripted</span></td></tr>
+    </table>
+    <p class="src" style="margin-top:16px">Next measure: share of findings judged relevant by lawyers in the beta, target 70 % or more.</p>
+  </div>
+</section>
+
+<section class="slide t-white ax" id="a4" data-title="A4 · Test T02" data-time="Q&amp;A" data-repo="vat-test-library/TEST-SHEETS-T01-T08.md"
+  data-notes="Each test is a sheet: data, algorithm, what the client sees, possible qualifications, dated legal basis (CGI for 2026, CIBS from 2027 per the official concordance table), regularisation path, version. Signed by a VAT lawyer and a data analyst before it runs for any client.">
+  <p class="qa">Question A4</p>
+  <h2 class="abs h-l ttl" data-split>One test in full: <em>T02, deductible VAT</em></h2>
+  <div class="abs sheet">
+    <div class="stack" data-a="rise" style="--d:200">
+      <div class="card"><p class="kicker">Data</p><p>Invoices received, EU purchases (e-reporting), FEC accounts <code>445660</code> and <code>401</code>, the return</p></div>
+      <div class="card"><p class="kicker">What the client sees</p><p>Filed, mirror and booked VAT, and the share of purchases covered by e-invoicing</p></div>
+    </div>
+    <div class="card" data-a="rise" style="--d:350"><p class="kicker">How it is computed, month by month</p>
+      <ol><li>Invoice booked without a VAT line: excluded (VAT deliberately not deducted)</li><li>Goods, or services with the debit option: month of the invoice</li><li>Other services: month of payment</li><li>Add the self-assessed VAT on EU purchases</li><li>Use the FEC for suppliers not yet on e-invoicing</li><li>Report a gap above 1 €</li></ol></div>
+    <div class="stack" data-a="rise" style="--d:500">
+      <div class="card"><p class="kicker">Legal basis</p><p><b>2026:</b> CGI art. 271, annex II art. 208<br><b>2027:</b> CIBS L. 221-2, L. 222-2, L. 226-11</p></div>
+      <div class="card"><p class="kicker">Correction</p><p>Repay on a return, with interest, or claim the omitted VAT on a later return</p></div>
+    </div>
+  </div>
+  <div class="abs ver" data-a="fade" style="--d:800"><span class="ok">rules version 2027.01-v0.1</span><span class="ok">signed by a lawyer and a data analyst</span><span class="ok">11 sheets in the library</span></div>
+</section>
+
+<section class="slide t-white ax" id="a5" data-title="A5 · AI and decisions" data-time="Q&amp;A" data-repo="docs/SYSTEM-CARD.md"
+  data-notes="All reconciliation is deterministic. AI is used where rules fail: heterogeneous labels, dated sources, document drafts, translating a text into a test. Labels: on our own set keywords 37 % recall, LLM 100 %; on an independent set of 100 realistic labels, keywords 17 %, LLM 97 % recall and 100 % precision, same prompt. Next: 300 real labels tagged by two lawyers.">
+  <p class="qa">Question A5</p>
+  <h2 class="abs h-l ttl" data-split>Where is the AI, <em>and who decides?</em></h2>
+  <table class="tbl" data-a="fade" style="--d:200">
+    <tr><th>Step</th><th>Done by</th><th>Autonomy</th><th>Hands over when</th></tr>
+    <tr><td>Load and reconcile the files</td><td>Code</td><td><b>Full</b></td><td>a file is rejected or incomplete</td></tr>
+    <tr><td>Show a data gap</td><td>Engine</td><td><b>Full, no legal label</b></td><td>timing cannot be checked: not shown</td></tr>
+    <tr><td>Classify expense labels</td><td>LLM</td><td>Proposes</td><td>low confidence: review queue</td></tr>
+    <tr><td>Find and check legal sources</td><td>LLM + citation check</td><td>Proposes</td><td>the passage does not match: abstains</td></tr>
+    <tr><td>Draft a test after a law change</td><td>LLM</td><td>Proposes</td><td>always: lawyer and data analyst sign</td></tr>
+    <tr><td>Draft documents</td><td>LLM</td><td>Draft only</td><td>never sent unsigned</td></tr>
+    <tr><td>Legal qualification and correction</td><td>Lawyer</td><td>—</td><td><b>always a person</b></td></tr>
+  </table>
+  <div class="abs card lbl" data-a="rise" style="--d:450">
+    <p class="kicker">Measured on expense labels</p>
+    <h3>Keywords vs LLM, recall</h3>
+    <div class="mrow"><span><b>Our set, keywords</b>37 %</span><div class="tr"><i class="k" style="width:37%"></i></div></div>
+    <div class="mrow"><span><b>Our set, LLM</b>100 %</span><div class="tr"><i style="width:100%"></i></div></div>
+    <div class="mrow"><span><b>Independent set, keywords</b>17 %</span><div class="tr"><i class="k" style="width:17%"></i></div></div>
+    <div class="mrow"><span><b>Independent set, LLM</b>97 %</span><div class="tr"><i style="width:97%"></i></div></div>
+    <p class="src" style="margin-top:14px">100 labels written by an independent AI agent, same prompt. Next: 300 real labels.</p>
+  </div>
+</section>
+
+<section class="slide t-white ax" id="a6" data-title="A6 · Business case" data-time="Q&amp;A" data-repo="business/BUSINESS-CASE.md"
+  data-notes="Unit: a VAT return analysed. V0 uses no LLM; target under 2 € per return (to measure in POC), about 20 minutes of lawyer per return and 3 h of consultation per client per quarter. Rules are maintained by a VAT lawyer, a review at each finance law, double signature: about 210 k€ a year.">
+  <p class="qa">Question A6</p>
+  <h2 class="abs h-l ttl" data-split>Do the numbers <em>hold?</em></h2>
+  <div class="abs tiles">
+    <div class="card tile bar-top" data-a="rise" style="--d:200"><p class="kicker">Build</p><p class="num-xl">657 k€</p><p>proof of concept, beta, Digital Gateway integration</p></div>
+    <div class="card tile bar-top" data-a="rise" style="--d:300"><p class="kicker">Library upkeep</p><p class="num-xl">209 k€</p><p>a year: VAT lawyer, data analyst, finance-law reviews</p></div>
+    <div class="card tile bar-top" data-a="rise" style="--d:400"><p class="kicker">Gross margin</p><p class="num-xl">79–84 %</p><p>with 20 or 10 minutes of lawyer review per gap</p></div>
+    <div class="card tile bar-top" data-a="rise" style="--d:500"><p class="kicker">Client payback</p><p class="num-xl">2.8×</p><p>Check alone, prudent case; 1.3× with the first-year subscription</p></div>
+  </div>
+  <table class="abs tbl sc" data-a="fade" style="--d:700">
+    <tr><th>Cumulative result (10 min review)</th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr>
+    <tr><td><b>Low</b>: 8 to 70 clients</td><td>−764 k€</td><td>−336 k€</td><td>+1.1 M€</td></tr>
+    <tr><td><b>Central</b>: 15 to 150 clients</td><td>−544 k€</td><td><b>+655 k€</b></td><td>+4.1 M€</td></tr>
+    <tr><td><b>High</b>: 25 to 250 clients</td><td>−289 k€</td><td>+1.9 M€</td><td>+7.8 M€</td></tr>
+  </table>
+  <div class="abs stop" data-a="rise" style="--d:900"><p class="kicker">We stop if, during the beta</p><ul><li>fewer than 70 % of gaps are judged relevant</li><li>review takes more than 20 min per gap</li><li>fewer than 2 pilot clients will pay</li></ul></div>
+</section>
+
+<section class="slide t-white ax" id="a7" data-title="A7 · Data" data-time="Q&amp;A" data-repo="prototype/DATA-CONTRACT.md"
+  data-notes="Fields, reconciliation keys and quality rules fit on one page. The flow exists in the real format: 2,609 invoices in UBL 2.1, valid against the official schema and the EN 16931 schematron, read back identically, same findings. The FEC passes the DGFiP's official tester.">
+  <p class="qa">Question A7</p>
+  <h2 class="abs h-l ttl" data-split>What data, <em>in which format?</em></h2>
+  <div class="abs srcs">
+    <div class="card" data-a="rise" style="--d:200"><p class="kicker">Accounting</p><h3>FEC file</h3><p>format of LPF art. A.47 A-1, with entry numbers and validation dates</p></div>
+    <div class="card" data-a="rise" style="--d:300"><p class="kicker">E-invoicing</p><h3>Invoices, credit notes</h3><p>UBL 2.1, CII or Factur-X, with their status</p></div>
+    <div class="card" data-a="rise" style="--d:400"><p class="kicker">E-reporting</p><h3>Payments, EU trade</h3><p>payment dates, purchases and sales with other EU countries</p></div>
+    <div class="card" data-a="rise" style="--d:500"><p class="kicker">Returns</p><h3>VAT returns (CA3)</h3><p>monthly lines and later corrections</p></div>
+    <div class="card" data-a="rise" style="--d:600"><p class="kicker">Directory</p><h3>Platform coverage</h3><p>which suppliers already send e-invoices</p></div>
+    <div class="card" data-a="rise" style="--d:700"><p class="kicker">EU</p><h3>VIES</h3><p>validity of customers' VAT numbers</p></div>
+  </div>
+  <div class="abs keys" data-a="fade" style="--d:900"><span class="ok">Matched on invoice number, SIREN and period</span><span class="ok">2,609 of 2,609 e-invoices valid (UBL 2.1, EN 16931)</span><span class="ok">FEC passes the DGFiP tester</span></div>
+</section>
+
+<section class="slide t-white ax" id="a8" data-title="A8 · Liability" data-time="Q&amp;A" data-repo="MOUSE-project.md"
+  data-notes="The client only sees data gaps. The qualification is a lawyer's consultation (law 71-1130, art. 66-5); limit: in tax-fraud investigations, privilege does not cover documents used to commit the offence (CPP art. 56-1-2). The log only keeps statuses. Every gap is settled through a legal path: correction, ruling, ECF. Not sold to PIEs audited by KPMG (Reg. 537/2014, art. 5); independence check at subscription. No success fees (quota litis banned).">
+  <p class="qa">Question A8</p>
+  <h2 class="abs h-l ttl" data-split>Can it be used <em>against the client?</em></h2>
+  <div class="abs cols">
+    <div class="card bar-top" data-a="rise" style="--d:200"><canvas class="px" data-px="icon" data-icon="doc" style="width:64px"></canvas><h3>The client sees data</h3><ul><li>Data gaps only, no legal label</li><li>The log keeps statuses, not reasons</li><li>Never “low risk”, never “compliant”</li></ul></div>
+    <div class="card bar-top" data-a="rise" style="--d:350"><canvas class="px" data-px="icon" data-icon="gavel" style="width:64px"></canvas><h3>The lawyer qualifies</h3><ul><li>A privileged consultation<small>law 71-1130, art. 66-5</small></li><li>Limit: fraud investigations<small>CPP art. 56-1-2</small></li><li>Each gap settled by a legal route: correction, ruling, ECF</li></ul></div>
+    <div class="card bar-top" data-a="rise" style="--d:500"><canvas class="px" data-px="icon" data-icon="shield" style="width:64px"></canvas><h3>Independence</h3><ul><li>Not sold to public-interest entities audited by KPMG<small>Reg. 537/2014, art. 5</small></li><li>Independence check before each subscription</li><li>No success fees<small>law 71-1130, art. 10</small></li></ul></div>
+  </div>
+</section>
+
+<div id="progress"></div>
+<canvas id="wipe"></canvas>
+</div>
+<div id="cursor" class="idle"></div>
+<div id="hint">← → · space · F full screen · N speaker notes</div>
+<div id="notes"><div class="hd"><span>Slide <b class="sn"></b></span><span>Target <b class="tm"></b></span><span>Elapsed <b class="el">0:00</b></span><span>N to hide</span></div><div class="nt"></div></div>
+
+<script>
+(() => {
+'use strict';
+const W = 1920, H = 1080;
+const reduced = false;
+const C = { P:'#BFE6F7', S:'#00A3E0', M:'#0091DA', B:'#005EB8', N:'#00338D', K:'#0B1A3A', W:'#FBFCFE', R:'#E8458B',
+            G:'#D5DEEC', g:'#AEBBD3', p:'#F4A6C0' };
+const BAND = [C.P, C.S, C.M, C.B, C.N];
+
+/* ── utilities ── */
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ═════════ Pixel-art generators ═════════
+   Chaque générateur renvoie { w, h, cells:[{x,y,c,d}], idle?(ctx,t) } ; d = délai d'apparition (ms). */
+const GEN = {
+  /* the logo: a mouse head in big pixels, with colour bands by row */
+  logo(ds) {
+    const m = ['.XXXX........XXXX.',
+               'XXXXXX......XXXXXX',
+               'XXppXX......XXppXX',
+               'XXppXXXXXXXXXXppXX',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXXXXXXXXXXXXXX.',
+               '.XXXWEXXXXXXWEXXX.',
+               '.XXXEEXXXXXXEEXXX.',
+               '.XXpXXXXXXXXXXpXX.',
+               '..XXXXXXNNXXXXXX..',
+               '...XXXXXXXXXXXX...',
+               '.....XXXXXXXX.....'];
+    const pal = ds.light ? [C.W, C.P, C.S, C.M] : [C.S, C.M, C.B, C.N], rows = m.length, cells = [];
+    const band = y => pal[Math.min(pal.length - 1, Math.floor(y / rows * pal.length))];
+    const col = (ch, y) => ch === 'X' ? band(y) : ch === 'E' ? C.K : ch === 'W' ? C.W : ch === 'N' ? C.R : C.p;
+    m.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') cells.push({ x, y, c: col(ch, y), d: y * 60 + Math.abs(x - 8.5) * 25 }); }));
+    const R = rng(77), tw = cells.filter(c => m[c.y][c.x] === 'X').filter(() => R() < .12).map(c => ({ ...c, ph: R() * 6.28 }));
+    const idle = (ctx, t) => {
+      if ((t % 3600) < 170) { ctx.fillStyle = band(7); [4, 5, 12, 13].forEach(x => ctx.fillRect(x, 7, 1, 1)); }
+      ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .003 + c.ph) > .9) ctx.fillRect(c.x, c.y, 1, 1);
+    };
+    return { w: m[0].length, h: rows, cells, idle };
+  },
+
+  /* the mouse in profile: filled ellipses, computed outline, blinking eye */
+  mouse(ds) {
+    const w = 60, h = 41, R = rng(5), cells = [];
+    const E = (cx, cy, rx, ry) => (x, y) => ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1;
+    const body = E(24, 28, 15, 10), head = E(40, 22, 10, 8.5), snout = E(48, 25, 6.5, 4.6);
+    const earA = E(34, 12, 6, 6.6), earB = E(44, 11, 5.6, 6.2), inA = E(34, 12.6, 3.4, 4.2), inB = E(44, 11.6, 3, 3.8);
+    const footA = E(16, 37.5, 3.6, 2.2), footB = E(31, 37.5, 3.6, 2.2);
+    const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h &&
+      (body(x, y) || head(x, y) || snout(x, y) || earA(x, y) || earB(x, y) || footA(x, y) || footB(x, y));
+    const OUT = ds.outline || C.N;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!inside(x, y)) continue;
+      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      let c = edge ? OUT : (inA(x, y) || inB(x, y)) ? C.p : (body(x, y) && y > 31 && !head(x, y)) ? C.g : C.G;
+      cells.push({ x, y, c, d: x * 14 + R() * 90 });
+    }
+    // tail
+    for (let x = 9; x >= 0; x--) cells.push({ x, y: 30 + Math.round(3 * Math.sin((9 - x) / 2.4)), c: OUT, d: 40 + (9 - x) * 25 });
+    // eye, nose, whiskers
+    const eye = [[44, 19], [45, 19], [44, 20], [45, 20]];
+    eye.forEach(([x, y]) => cells.push({ x, y, c: C.K, d: 900 }));
+    cells.push({ x: 45, y: 19, c: C.W, d: 950 });
+    [[53, 24], [54, 24], [53, 25], [54, 25]].forEach(([x, y]) => cells.push({ x, y, c: C.R, d: 950 }));
+    const wh = [[56, 23], [57, 23], [58, 22], [56, 27], [57, 27], [58, 28]];
+    wh.forEach(([x, y]) => cells.push({ x, y, c: C.g, d: 1000 }));
+    const idle = (ctx, t) => {
+      if ((t % 3400) < 160) { ctx.fillStyle = C.G; eye.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1)); ctx.fillStyle = C.K; ctx.fillRect(44, 20, 2, 1); }
+      if (Math.sin(t * .006) > .7) { ctx.clearRect(58, 22, 1, 1); ctx.fillStyle = C.g; ctx.fillRect(58, 23, 1, 1); }
+    };
+    return { w, h, cells, idle };
+  },
+
+  /* radar: rings, cross, sweep, echoes that light up */
+  radar(ds) {
+    const S = 64, c = 31.5, cells = [];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const d = Math.hypot(x + .5 - c - .5, y + .5 - c - .5);
+      if ([10, 20, 30].some(r => Math.abs(d - r) < .55)) cells.push({ x, y, c: d > 29 ? C.M : C.P, d: d * 22 });
+      else if ((x === 32 || y === 32) && d < 30 && (x + y) % 2 === 0) cells.push({ x, y, c: C.P, d: 300 + d * 10 });
+    }
+    for (let y = 31; y <= 33; y++) for (let x = 31; x <= 33; x++) cells.push({ x, y, c: C.N, d: 0 });
+    const blips = [[46, 17], [19, 41], [49, 44], [14, 22], [36, 52]].map(([x, y]) => ({ x, y, a: Math.atan2(y - 32, x - 32) }));
+    const idle = (ctx, t) => {
+      const a = (t * .0016) % (Math.PI * 2);
+      for (let k = 7; k >= 0; k--) {
+        const ang = a - k * .055; ctx.fillStyle = k === 0 ? C.N : k < 3 ? C.M : C.P;
+        for (let r = 2; r < 30; r += .6) ctx.fillRect(Math.round(32 + r * Math.cos(ang)), Math.round(32 + r * Math.sin(ang)), 1, 1);
+      }
+      for (const b of blips) {
+        let diff = a - b.a; diff = ((diff % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        if (diff < 1.6) { ctx.fillStyle = C.R; const s = diff < .7 ? 2 : 1; ctx.fillRect(b.x, b.y, s, s); }
+      }
+    };
+    return { w: S, h: S, cells, idle };
+  },
+
+  /* stepped bands, from light blue to KPMG blue */
+  bands(ds) {
+    const Wd = +ds.w || 96, Hd = +ds.h || 5, R = rng(3), cells = [];
+    const pal = Hd === 5 ? BAND : BAND.slice(1);
+    for (let x = 0; x < Wd; x++) {
+      const k = x / Wd;
+      let hx = k < .28 ? Hd : Math.round(Hd * (1 - (k - .28) / .72) ** .9 + (R() - .5) * 1.6);
+      hx = Math.max(0, Math.min(Hd, hx));
+      for (let y = Hd - hx; y < Hd; y++) cells.push({ x, y, c: pal[y], d: x * 9 + (Hd - y) * 30 });
+      if (hx < Hd - 1 && R() < .14) cells.push({ x, y: Hd - hx - 2, c: pal[Hd - hx - 2], d: x * 9 + 200 });
+    }
+    const R2 = rng(17), tw = cells.filter(() => R2() < .05).map(c => ({ ...c, ph: R2() * 6.28 }));
+    const idle = (ctx, t) => { ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .003 + c.ph) > .85) ctx.fillRect(c.x, c.y, 1, 1); };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* 100 audits, N of them selected; a target moves from one to the next */
+  grid100(ds) {
+    const on = +ds.on || 54, R = rng(23), cells = [], Wd = 39;
+    const order = [...Array(100).keys()].sort(() => R() - .5);
+    const lit = new Set(order.slice(0, on));
+    order.forEach((i, k) => {
+      const gx = (i % 10) * 4, gy = Math.floor(i / 10) * 4, c = lit.has(i) ? C.N : C.P;
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) cells.push({ x: gx + x, y: gy + y, c, d: 200 + k * 13 });
+    });
+    const targets = order.slice(0, on);
+    const idle = (ctx, t) => {
+      const i = targets[Math.floor(t / 1100) % targets.length], gx = (i % 10) * 4, gy = Math.floor(i / 10) * 4;
+      ctx.fillStyle = C.S; ctx.fillRect(gx - 1, gy - 1, 5, 5); ctx.fillStyle = C.R; ctx.fillRect(gx, gy, 3, 3);
+    };
+    return { w: Wd, h: Wd, cells, idle };
+  },
+
+  /* half-circle gauge, filled up to the score */
+  gauge(ds) {
+    const score = +ds.score || .7, Wd = 61, Hd = 33, cx = 30.5, cy = 31.5, cells = [];
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+      const X = x + .5, Y = y + .5, d = Math.hypot(X - cx, Y - cy);
+      if (d < 20 || d > 29 || Y > cy) continue;
+      const f = 1 - Math.atan2(cy - Y, X - cx) / Math.PI;
+      if ((f * 20) % 1 < .1) continue;
+      const reached = f <= score;
+      cells.push({ x, y, c: reached ? (f < .4 ? C.S : f < .66 ? C.B : C.R) : C.P, d: reached ? 300 + f * 1500 : 100 });
+    }
+    const a = Math.PI * (1 - score);
+    for (let r = 0; r < 17; r += .5) cells.push({ x: Math.floor(cx + r * Math.cos(a)), y: Math.floor(cy - r * Math.sin(a)), c: C.N, d: 300 + score * 1500 });
+    for (let y = 29; y <= 32; y++) for (let x = 28; x <= 32; x++) cells.push({ x, y, c: C.N, d: 300 });
+    const tip = { x: Math.floor(cx + 17 * Math.cos(a)), y: Math.floor(cy - 17 * Math.sin(a)) };
+    const idle = (ctx, t) => { if (Math.sin(t * .006) > 0) { ctx.fillStyle = C.R; ctx.fillRect(tip.x, tip.y, 2, 2); } };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* data pipe: packets move from left to right */
+  pipe(ds) {
+    const Wd = +ds.w || 130, Hd = 3, cells = [];
+    for (let x = 0; x < Wd; x++) if (x % 3 !== 2) cells.push({ x, y: 1, c: C.P, d: x * 6 });
+    const idle = (ctx, t) => {
+      for (let k = 0; k < 7; k++) {
+        const x = Math.floor((t * .018 + k * Wd / 7) % Wd);
+        ctx.fillStyle = C.S; ctx.fillRect(x - 2, 1, 2, 1); ctx.fillStyle = C.N; ctx.fillRect(x, 0, 2, 3);
+      }
+    };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* recurring revenue: rising stacked bars */
+  mrr(ds) {
+    const Wd = 84, Hd = 10, cells = [];
+    for (let k = 0; k < 14; k++) {
+      const hk = Math.min(Hd, Math.round(1 + k * .62)), x0 = k * 6;
+      for (let j = 0; j < hk; j++) {
+        const y = Hd - 1 - j, share = j / Math.max(1, hk - 1);
+        const c = share < .55 ? C.N : share < .8 ? C.M : C.S;
+        for (let x = x0; x < x0 + 4; x++) cells.push({ x, y, c, d: 300 + k * 80 + j * 25 });
+      }
+    }
+    const idle = (ctx, t) => { if (Math.sin(t * .005) > 0) { ctx.fillStyle = C.R; ctx.fillRect(78, 0, 4, 1); } };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* roadmap: the mouse runs along the track and lights the milestones */
+  track(ds) {
+    const Wd = 168, Hd = 14, cells = [], ms = [2, 45, 87, 130];
+    for (let x = 0; x < Wd; x++) if (x % 3 !== 2) cells.push({ x, y: 10, c: C.P, d: x * 7 });
+    ms.forEach((m, i) => { for (let y = 8; y <= 12; y++) for (let x = m; x < m + 5; x++) cells.push({ x, y, c: C.N, d: 300 + i * 150 }); });
+    const mini = ['.....NN...', '....NGGN..', '..NNGGGGKN', 'NNGGGGGGGR', '..NNNNNNN.'];
+    const idle = (ctx, t) => {
+      const x0 = Math.floor((t * .02) % (Wd + 12)) - 12;
+      ms.forEach(m => { if (x0 + 8 > m) { ctx.fillStyle = C.S; ctx.fillRect(m + 1, 9, 3, 3); } });
+      mini.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { ctx.fillStyle = C[ch]; ctx.fillRect(x0 + x, 3 + y, 1, 1); } }));
+      ctx.fillStyle = C.N; if (Math.floor(t / 120) % 2) ctx.fillRect(x0 + 3, 8, 1, 1); else ctx.fillRect(x0 + 6, 8, 1, 1);
+    };
+    return { w: Wd, h: Hd, cells, idle };
+  },
+
+  /* small hand-drawn icons */
+  icon(ds) {
+    const maps = {
+      doc:   ['..NNNNNNN...','..N.....NN..','..N.SSS..N..','BBBBBBB..N..','B.....BB.N..','B.MMM..B.N..','B......B.N..','B.MMMM.BNN..','B......B....','BBBBBBBB....'],
+      clock: ['...NNNNN....','..N.....N...','.N...S...N..','.N...S...N..','.N...SSS.N..','.N.......N..','..N.....N...','...NNNNN....','............','MMMMMMMMMMMM'],
+      mail:  ['NNNNNNNNNNNN','NN........NN','N.N......N.N','N..N....N..N','N...NRRN...N','N....RR....N','N..........N','NNNNNNNNNNNN','............','............'],
+      shield:['.NNNNNNNNNN.','.N........N.','.N...SS...N.','.N..S..S..N.','.N..SSSS..N.','..N.SSSS.N..','...N....N...','....N..N....','.....NN.....','............'],
+      warn:  ['.....RR.....','....R..R....','....R..R....','...R.NN.R...','...R.NN.R...','..R..NN..R..','..R......R..','.R...NN...R.','RRRRRRRRRRRR','............'],
+      target:['...NNNNNN...','..N......N..','.N..SSSS..N.','.N.S....S.N.','.N.S.RR.S.N.','.N.S.RR.S.N.','.N.S....S.N.','.N..SSSS..N.','..N......N..','...NNNNNN...'],
+      search:['..NNNN......','.N....N.....','N..SS..N....','N.S....N....','N......N....','.N....N.....','..NNNNNN....','.......NN...','........NN..','.........NN.'],
+      check: ['............','..........SS','.........SS.','........SS..','SS.....SS...','.SS...SS....','..SS.SS.....','...SSS......','....S.......','............'],
+      bars:  ['..........NN','..........NN','......MM..NN','......MM..NN','..SS..MM..NN','..SS..MM..NN','..SS..MM..NN','..SS..MM..NN','NNNNNNNNNNNN','............'],
+      tag:   ['.......NNNN.','......N...N.','.....N..S.N.','....N.....N.','...N.....N..','..N.....N...','.N.....N....','N.....N.....','.N...N......','..NNN.......'],
+      gavel: ['....MMMM....','...MMMMMM...','....MMMM.N..','.........N..','........N...','.......N....','......N.....','..NNNNNN....','.NNNNNNNN...','............'],
+      lock:  ['...NNNNNN...','..N......N..','..N......N..','.SSSSSSSSSS.','.SSSSSSSSSS.','.SSSSKKSSSS.','.SSSSKKSSSS.','.SSSSSSSSSS.','.SSSSSSSSSS.','............'],
+      person:['....NNNN....','...N....N...','...N....N...','....NNNN....','............','..MMMMMMMM..','.MMMMMMMMMM.','.MMMMMMMMMM.','.MMMMMMMMMM.','............'],
+    };
+    const m = maps[ds.icon] || maps.doc, cells = [];
+    const map = ch => ds.light && ch === 'N' ? C.P : (ch === 'M' && ds.tint) ? C[ds.tint] : C[ch];
+    m.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') cells.push({ x, y, c: map(ch), d: (x + y) * 40 + 300 }); }));
+    const R = rng(ds.icon.length * 31), tw = cells.filter(c => c.c !== C.N).filter(() => R() < .3).map(c => ({ ...c, ph: R() * 6.28 }));
+    const idle = (ctx, t) => { ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .004 + c.ph) > .75) ctx.fillRect(c.x, c.y, 1, 1); };
+    return { w: m[0].length, h: m.length, cells, idle };
+  },
+};
+
+/* ═════════ Mascot: the inspector mouse ═════════
+   Humanoid pixel art (66 × 81): blue skin, beige trench coat, brown fedora.
+   Drawn from geometric shapes (ellipses, segments, rectangles) on a grid 1.5 × finer than the reference drawing,
+   with a one-pixel outline.
+   data-anim: scan (magnifier sweeps) · found (jump + "!") · stamp · wave · idle · peek (head over an edge)
+              point · clipboard (ticks a box) · carry (holds a sheet) · read (book) · no (arms crossed, shakes head)
+              think (hand on chin). */
+Object.assign(C, { T: '#B08A57', U: '#8C6A3D', H: '#6B4123', h: '#86552F', D: '#3E2614', L: '#DDF1FB' });
+GEN.detective = ds => {
+  const S = 1.5, W = 66, H = 81, anim = ds.anim || 'idle';
+  const E = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+  const Seg = (x1, y1, x2, y2, r) => (x, y) => {
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - x1 - t * dx, y - y1 - t * dy) <= r;
+  };
+  const Rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  const Or = (...f) => (x, y) => f.some(g => g(x, y));
+
+  function sprite(st) {
+    const buf = new Array(W * H).fill(null), oy = 5 - (st.jump || 0), ox = st.dx || 0, hx0 = st.hx || 0;
+    let head = false;   // head layers move with the head shake (hx0)
+    const layer = (inside, fill, edge) => {
+      const sx = ox + (head ? hx0 : 0);
+      const inn = (px, py) => px >= 0 && py >= 0 && px < W && py < H && inside((px + .5) / S - sx, (py + .5) / S - oy);
+      for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+        if (!inn(px, py)) continue;
+        const e = edge && (!inn(px - 1, py) || !inn(px + 1, py) || !inn(px, py - 1) || !inn(px, py + 1));
+        buf[py * W + px] = e ? edge : (typeof fill === 'function' ? fill((px + .5) / S - sx, (py + .5) / S - oy) : fill);
+      }
+    };
+    const peek = st.pose === 'peek';
+    if (!peek) {
+      layer(E(17.5, 45.3, 8.5, 1.1), C.P);                                   // shadow
+      layer(Or(Seg(10.5, 37.5, 8, 39.6, .55), Seg(8, 39.6, 5.6, 38.4, .55), Seg(5.6, 38.4, 5.4, 35.6, .55)), C.p);   // tail
+      layer(Or(Rect(13, 38.4, 15.9, 43.6), Rect(19.2, 38.4, 22.1, 43.6)), C.H, C.D);   // trousers
+      layer(Or(E(14.1, 44.4, 2.9, 1.15), E(21.1, 44.4, 2.9, 1.15)), C.K);              // shoes
+      const coat = (x, y) => y >= 22 && y <= 39 && Math.abs(x - 17.5) <= 6.4 + (y - 22) * .14;
+      layer(coat, (x, y) => {
+        const c = Math.abs(x - 17.5);
+        if (y <= 27.6 && c < (28 - y) * .62) return (c < .75 && y >= 23 && y <= 27.4) ? C.B : C.W;
+        if (y >= 31.5 && y <= 32.7) return c < 1.1 ? C.h : C.U;
+        if (y >= 28 && x >= 17.8 && x <= 18.4) return C.U;
+        if (E(16.1, 30, .5, .5)(x, y) || E(16.1, 35.2, .5, .5)(x, y)) return C.D;
+        if (Rect(12.3, 34.2, 14.6, 35.2)(x, y) || Rect(20.4, 34.2, 22.7, 35.2)(x, y)) return C.U;
+        return C.T;
+      }, C.D);
+      layer(Or(Seg(14.2, 22.2, 17.5, 27.6, .3), Seg(20.8, 22.2, 17.5, 27.6, .3)), C.U);
+    }
+    // left arm
+    const larm = st.larm || 'down';
+    if (!peek && larm !== 'cross' && larm !== 'book') {
+      const paw = larm === 'wave1' ? [6.2, 17.8] : larm === 'wave2' ? [4.4, 18.6] : larm === 'chin' ? [15.4, 21.6] : [9.6, 34];
+      layer(Seg(10.4, 24, paw[0], paw[1], 1.35), C.T, C.D);
+      layer(E(paw[0], paw[1] + (larm.startsWith('wave') ? -.9 : larm === 'chin' ? 0 : .8), 1.45, 1.3), C.S, C.N);
+    }
+    // head
+    head = true;
+    const lx = st.twitch ? 7.4 : 8, ly = st.twitch ? 10.8 : 11.5;
+    layer(E(lx, ly, 3.9, 3.9), (x, y) => E(lx, ly + .3, 2.2, 2.2)(x, y) ? C.p : C.S, C.N);
+    layer(E(27, 11.5, 3.9, 3.9), (x, y) => E(27, 11.8, 2.2, 2.2)(x, y) ? C.p : C.S, C.N);
+    layer(E(17.5, 15.2, 8.8, 6.9), (x, y) => E(17.5, 19.3, 3.7, 2.3)(x, y) ? C.W : C.S, C.N);
+    layer(Or(E(11.9, 18.3, 1.2, .7), E(23.1, 18.3, 1.2, .7)), C.p);
+    const lk = st.look || 0, ld = st.down ? .8 : 0;
+    if (st.blink) layer(Or(Seg(12.7 + lk, 14.8 + ld, 15.1 + lk, 14.8 + ld, .32), Seg(19.9 + lk, 14.8 + ld, 22.3 + lk, 14.8 + ld, .32)), C.K);
+    else {
+      const ry = st.wide ? 2.05 : 1.75;
+      layer(Or(E(13.9 + lk, 14.4 + ld, 1.3, ry), E(21.1 + lk, 14.4 + ld, 1.3, ry)), C.K);
+      layer(Or(E(13.4 + lk, 13.6 + ld, .5, .55), E(20.6 + lk, 13.6 + ld, .5, .55)), C.W);
+    }
+    layer(E(17.5, 18.2, 1.3, .9), C.R);
+    if (st.mouth === 'o') layer(E(17.5, 20.7, .7, .6), C.N);
+    else layer(Or(Seg(16.3, 20.2, 17.5, 21, .28), Seg(17.5, 21, 18.7, 20.2, .28)), C.N);
+    layer((x, y) => y >= 2.2 && y <= 8.8 && Math.abs(x - 17.5) <= 5.4 + (y - 2.2) * .18 && !(y < 3.4 && Math.abs(x - 17.5) < 1.6),
+          (x, y) => (y >= 6.6 && y <= 8) ? C.D : C.H, C.D);
+    layer(E(17.5, 9.1, 11.2, 1.5), C.H, C.D);
+    head = false;
+    if (peek) layer(Or(E(12, 23.2, 1.7, 1.2), E(23, 23.2, 1.7, 1.2)), C.S, C.N);   // paws resting on the edge
+    // right arm and tool
+    const tool = st.tool || 'none';
+    if (!peek) {
+      if (tool === 'lens') {
+        const a = (st.ang ?? -50) * Math.PI / 180, hx = 29.8, hy = 26.4, ux = Math.cos(a), uy = Math.sin(a);
+        const ex = hx + ux * 3.6, ey = hy + uy * 3.6, cx = hx + ux * 7.4, cy = hy + uy * 7.4;
+        layer(Seg(25, 24, hx - .6, hy, 1.25), C.T, C.D);
+        layer(Seg(hx, hy, ex, ey, .8), C.D);
+        layer((x, y) => E(cx, cy, 4, 4)(x, y) && !E(cx, cy, 2.9, 2.9)(x, y), C.N);
+        layer(E(cx, cy, 2.9, 2.9), (x, y) => (st.glint && E(cx - 1, cy - 1, .9, .6)(x, y)) ? C.W : C.L);
+        layer(E(hx, hy, 1.4, 1.25), C.S, C.N);
+      } else if (tool === 'stamp') {
+        const sy = st.sy || 0;
+        layer(Seg(25, 24, 29.4, 26.4 + sy * .4, 1.25), C.T, C.D);
+        layer(Or(Rect(28.9, 21.4 + sy, 30.1, 26.4 + sy), E(29.5, 21 + sy, 1.5, 1.05)), C.H, C.D);
+        layer(E(29.6, 26.6 + sy, 1.4, 1.2), C.S, C.N);
+        layer(Rect(26.8, 27.4 + sy, 32.2, 29.8 + sy), C.D);
+        layer(Rect(26.8, 29.8 + sy, 32.2, 30.6 + sy), C.R);
+        if (st.mark) layer(Or(Seg(33.2, 40.6, 35.2, 42.8, .55), Seg(35.2, 42.8, 39.8, 38.2, .55)), C.R);
+      } else if (tool === 'point') {
+        const b = st.bob || 0;
+        layer(Seg(25, 24, 32.5, 22.5 + b, 1.25), C.T, C.D);
+        layer(E(33.4, 22.4 + b, 1.4, 1.2), C.S, C.N);
+        layer(Seg(34.4, 22.1 + b, 36.4, 21.7 + b, .42), C.S);
+      } else if (tool === 'clip') {
+        layer(Seg(25, 24, 25.5, 29.5, 1.25), C.T, C.D);
+        layer(Rect(19.5, 25.5, 27.5, 34.5), C.W, C.N);
+        layer(Rect(22, 24.8, 25, 26), C.D);
+        layer(Or(Rect(21, 28, 26, 28.5), Rect(21, 30.4, 26, 30.9), Rect(21, 32.8, 26, 33.3)), C.P);
+        if (st.tick) layer(Or(Seg(21, 31.6, 22, 32.6, .35), Seg(22, 32.6, 24.2, 30, .35)), C.R);
+        layer(E(25.3, 30, 1.4, 1.2), C.S, C.N);
+      } else if (tool === 'paper') {
+        const b = st.bob || 0;
+        layer(Seg(25, 24, 29, 19.5 + b, 1.25), C.T, C.D);
+        layer(Rect(27.5, 11.5 + b, 34.5, 19.5 + b), C.W, C.N);
+        layer(Or(Rect(28.8, 13.5 + b, 33.2, 14 + b), Rect(28.8, 15.5 + b, 33.2, 16 + b), Rect(28.8, 17.5 + b, 31.5, 18 + b)), C.M);
+        layer(E(29.2, 19.3 + b, 1.4, 1.2), C.S, C.N);
+      } else if (tool === 'book') {
+        layer(Or(Seg(10.4, 24, 13.5, 30, 1.3), Seg(24.6, 24, 21.5, 30, 1.3)), C.T, C.D);
+        layer(Rect(11.5, 27.5, 23.5, 32.5), (x) => Math.abs(x - 17.5) < .4 ? C.D : C.W, C.H);
+        layer(Or(Rect(12.8, 29, 16.5, 29.4), Rect(12.8, 30.6, 16.5, 31), Rect(18.5, 29, 22.2, 29.4), Rect(18.5, 30.6, 22.2, 31)), C.P);
+        layer(Or(E(12.6, 31.2, 1.3, 1.1), E(22.4, 31.2, 1.3, 1.1)), C.S, C.N);
+      } else if (tool === 'cross') {
+        layer(Seg(10.6, 25, 22, 29.5, 1.35), C.T, C.D);
+        layer(Seg(24.4, 25, 13, 29.5, 1.35), C.T, C.D);
+        layer(Or(E(22.4, 29.2, 1.3, 1.1), E(12.6, 29.2, 1.3, 1.1)), C.S, C.N);
+      } else {
+        layer(Seg(24.6, 24, 25.4, 33.5, 1.35), C.T, C.D);
+        layer(E(25.4, 34.3, 1.45, 1.3), C.S, C.N);
+      }
+    }
+    if (st.bang) layer(Or(Rect(35.9, -5, 37.5, -1.6), E(36.7, -.2, .8, .8)), C.R);
+    const out = [];
+    for (let i = 0; i < buf.length; i++) if (buf[i]) out.push([i % W, (i / W) | 0, buf[i]]);
+    return out;
+  }
+
+  const TOOL = { scan: 'lens', found: 'lens', idle: 'lens', wave: 'lens', stamp: 'stamp', point: 'point',
+                 clipboard: 'clip', carry: 'paper', read: 'book', no: 'cross', think: 'none', peek: 'none' };
+  const state = t => {
+    const st = { tool: TOOL[anim] || 'lens', blink: (t % 3400) < 140, twitch: (t % 5200) < 180, glint: Math.sin(t * .004) > 0 };
+    if (anim === 'peek') { st.pose = 'peek'; st.wide = true; st.look = Math.sin(t * .0015) > 0 ? .6 : -.6; st.mouth = 'o'; }
+    if (anim === 'scan') { st.ang = -55 + 22 * Math.sin(t * .0024); st.look = Math.sin(t * .0024) > 0 ? .6 : -.3; }
+    if (anim === 'found') { const ph = t % 2200; st.jump = ph < 320 ? 3 * Math.sin(ph / 320 * Math.PI) : 0; st.bang = ph < 1500; st.look = .6; st.ang = -62; st.wide = true; st.mouth = 'o'; }
+    if (anim === 'stamp') { const ph = t % 1700; st.sy = ph < 380 ? 9 * ph / 380 : ph < 620 ? 9 : ph < 1000 ? 9 * (1 - (ph - 620) / 380) : 0; st.mark = t > 380; }
+    if (anim === 'wave') st.larm = Math.floor(t / 320) % 2 ? 'wave1' : 'wave2';
+    if (anim === 'point') { st.bob = Math.sin(t * .006) > .3 ? -.6 : 0; st.look = .6; }
+    if (anim === 'clipboard') { st.tick = (t % 2400) > 900; st.down = true; }
+    if (anim === 'carry') { const ph = t % 500; st.jump = ph < 250 ? 1 : 0; st.bob = ph < 250 ? -.5 : 0; st.look = .6; }
+    if (anim === 'read') { st.larm = 'book'; st.down = true; st.blink = (t % 2600) < 160; }
+    if (anim === 'no') { st.larm = 'cross'; const ph = t % 2400; st.hx = ph < 700 ? (Math.floor(ph / 120) % 2 ? .9 : -.9) : 0; }
+    if (anim === 'think') { st.larm = 'chin'; st.look = -.4; }
+    return st;
+  };
+  const R = rng(9);
+  const cells = sprite(state(500)).map(([x, y, c]) => ({ x, y, c, d: y * 11 + R() * 140 }));
+  const idle = (ctx, t) => {
+    ctx.clearRect(0, 0, W, H);
+    for (const [x, y, c] of sprite(state(t))) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
+  };
+  return { w: W, h: H, cells, idle };
+};
+
+/* small mouse pointer for the "one click" demo */
+GEN.arrow = () => {
+  const m = ['N.......', 'NN......', 'NWN.....', 'NWWN....', 'NWWWN...', 'NWWWWN..', 'NWWWWWN.', 'NWWWNNNN', 'NWNWN...', 'NN.NWN..', 'N...NWN.', '.....NN.'];
+  const cells = []; m.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') cells.push({ x, y, c: C[ch], d: 0 }); }));
+  return { w: 8, h: 12, cells };
+};
+
+/* MOUSE written in chunky pixel letters, with colour bands from sky blue to KPMG navy and a pale drop shadow */
+GEN.word = ds => {
+  const F = {
+    M: ['X...X', 'XX.XX', 'X.X.X', 'X.X.X', 'X...X', 'X...X', 'X...X'],
+    O: ['.XXX.', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.'],
+    U: ['X...X', 'X...X', 'X...X', 'X...X', 'X...X', 'X...X', '.XXX.'],
+    S: ['.XXXX', 'X....', 'X....', '.XXX.', '....X', '....X', 'XXXX.'],
+    E: ['XXXXX', 'X....', 'X....', 'XXXX.', 'X....', 'X....', 'XXXXX'],
+  };
+  const word = (ds.text || 'MOUSE').split(''), band = [C.S, C.S, C.M, C.M, C.B, C.B, C.N];
+  const solid = [], cells = [], R = rng(31);
+  // each glyph pixel becomes a 2 × 2 block; the shadow is the same shape shifted by one small cell
+  word.forEach((ch, i) => (F[ch] || F.O).forEach((row, y) => [...row].forEach((v, x) => {
+    if (v === 'X') for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) solid.push([i * 12 + x * 2 + a, y * 2 + b, i, y]);
+  })));
+  const w = word.length * 12, h = 15;
+  solid.forEach(([x, y, i, gy]) => cells.push({ x: x + 1, y: y + 1, c: C.P, d: i * 120 + gy * 40 + 260 }));
+  solid.forEach(([x, y, i, gy]) => cells.push({ x, y, c: band[gy], d: i * 120 + gy * 40 + R() * 60 }));
+  const tw = solid.filter(() => R() < .06).map(([x, y]) => ({ x, y, ph: R() * 6.28 }));
+  const idle = (ctx, t) => { ctx.fillStyle = C.W; for (const c of tw) if (Math.sin(t * .003 + c.ph) > .92) ctx.fillRect(c.x, c.y, 1, 1); };
+  return { w: w + 1, h, cells, idle };
+};
+
+/* Speed of idle animation loops once the scene is drawn (1 = normal). */
+const IDLE_SPEED = { logo: 1, icon: .4, bands: .5, radar: 1, grid100: 1, pipe: .8, track: .8, mouse: 1, gauge: .6, mrr: .6 };
+
+/* ═════════ Canvas pixel ═════════ */
+class PX {
+  constructor(cv) {
+    this.cv = cv; this.g = GEN[cv.dataset.px](cv.dataset, cv); this.k = IDLE_SPEED[cv.dataset.px] || 1;
+    cv.width = this.g.w; cv.height = this.g.h;
+    if (!cv.style.height) cv.style.height = (parseFloat(cv.style.width) * this.g.h / this.g.w) + 'px';
+    this.ctx = cv.getContext('2d'); this.maxD = Math.max(0, ...this.g.cells.map(c => c.d)); this.cache = null;
+  }
+  start(delay = 0) { this.t0 = performance.now() + delay; this.on = true; }
+  stop() { this.on = false; this.ctx.clearRect(0, 0, this.g.w, this.g.h); }
+  frame(now) {
+    if (!this.on) return;
+    const t = reduced ? 1e9 : now - this.t0, ctx = this.ctx;
+    ctx.clearRect(0, 0, this.g.w, this.g.h);
+    if (t >= this.maxD) {
+      if (!this.cache) {
+        this.cache = document.createElement('canvas'); this.cache.width = this.g.w; this.cache.height = this.g.h;
+        const c2 = this.cache.getContext('2d'); for (const c of this.g.cells) { c2.fillStyle = c.c; c2.fillRect(c.x, c.y, 1, 1); }
+      }
+      ctx.drawImage(this.cache, 0, 0);
+      if (this.g.idle && !reduced) this.g.idle(ctx, (t - this.maxD) * this.k);
+    } else {
+      for (const c of this.g.cells) if (c.d <= t) { ctx.fillStyle = c.c; ctx.fillRect(c.x, c.y, 1, 1); }
+    }
+  }
+}
+
+/* ═════════ DOM setup ═════════ */
+const stage = document.getElementById('stage');
+const slides = $$('.slide', stage);
+const N = slides.length;
+
+// titles split into words
+$$('[data-split]').forEach(el => {
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+        const w = document.createElement('span'), wi = document.createElement('span');
+        w.className = 'w'; wi.className = 'wi'; wi.style.setProperty('--wi', i++); wi.textContent = p;
+        w.appendChild(wi); frag.appendChild(w);
+      });
+      node.replaceChild(frag, ch);
+    } else if (ch.nodeType === 1 && ch.tagName !== 'BR') walk(ch);
+  });
+  walk(el);
+});
+
+// meters
+$$('.meter').forEach(m => {
+  const n = +m.dataset.cells, on = +m.dataset.on;
+  for (let k = 0; k < n; k++) { const i = document.createElement('i'); if (k >= on) i.className = 'off'; i.style.setProperty('--k', k); m.appendChild(i); }
+});
+
+// footer: logo, team, page number
+slides.forEach((s, i) => {
+  s.insertAdjacentHTML('beforeend',
+    `<div class="foot"><span class="l"><canvas class="px" data-px="logo" ${s.classList.contains('t-navy') ? 'data-light="1"' : ''} style="width:54px"></canvas><span class="kpmg"><span class="bx"><i></i><i></i><i></i><i></i></span><b>KPMG</b></span>Team 01 · Topic 02 · KPMG Lawyers</span>` +
+      (s.dataset.repo ? `<span class="repo"><i></i>github.com/Arracheur2Bonnet/mouse<b>/${s.dataset.repo}</b></span>` : '') +
+    `<span class="num">${String(i + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}</span></div>`);
+});
+
+// progress bar
+const prog = document.getElementById('progress');
+slides.forEach((s, i) => {
+  const b = document.createElement('div'); b.className = 'seg'; b.dataset.t = `${i + 1} · ${s.dataset.title || ''}`;
+  b.addEventListener('click', e => { e.stopPropagation(); go(i); }); prog.appendChild(b);
+});
+const segs = $$('.seg', prog);
+
+// canvas pixel
+const pxBySlide = slides.map(s => $$('canvas[data-px]', s).map(cv => new PX(cv)));
+
+/* ═════════ Scaling ═════════ */
+const fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${k})`; };
+addEventListener('resize', fit); fit();
+
+/* ═════════ Counters ═════════ */
+function counters(s) {
+  $$('[data-count]', s).forEach(el => {
+    const to = +el.dataset.count, dec = +(el.dataset.dec || 0), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+    const sep = el.dataset.sep !== undefined;
+    const fmt = v => el.dataset.clock !== undefined ? `${Math.floor(v / 60)} min ${String(Math.round(v % 60)).padStart(2, '0')} s` : pre + (sep ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + suf;
+    if (reduced) { el.textContent = fmt(to); return; }
+    const t0 = performance.now() + 650, dur = 1300; el.textContent = fmt(0);
+    const tick = now => {
+      const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = fmt(Math.round(to * e * 10 ** dec) / 10 ** dec);
+      if (k < 1 && s.classList.contains('is-active')) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ═════════ Pixel transition ═════════ */
+const wipe = document.getElementById('wipe'), wctx = wipe.getContext('2d');
+const GW = 48, GH = 27; wipe.width = GW; wipe.height = GH;
+/* Soft transition: the slide fades in and slides slightly (CSS sl-f / sl-b);
+   the small mouse runs along the progress bar, from the slide left to the next one. */
+const MINI = ['.....HHH..', '....DDDDD.', '....NppN..', '..NNGGGGKN', 'NNGGGGGGGR', '..NNNNNNN.'];   // with the inspector's hat
+const RW = 320, RH = 180; let runTok = 0;
+function transition(dir, mid, done, from, to) {
+  stage.dataset.dir = dir > 0 ? 'f' : 'b'; mid(); done();
+  if (reduced || from < 0) return;
+  wipe.width = RW; wipe.height = RH;
+  const segX = i => (120 + (i + .5) * (1680 / N)) / 6, x1 = segX(from), x2 = segX(to), y0 = 161, w = MINI[0].length;
+  const tok = ++runTok, T = 650, t0 = performance.now();
+  const step = now => {
+    if (tok !== runTok) return;
+    const k = Math.min(1, (now - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    wctx.clearRect(0, 0, RW, RH);
+    if (k >= 1) return;
+    const x0 = Math.round(x1 + (x2 - x1) * e - w / 2), fx = x => dir > 0 ? x0 + x : x0 + w - 1 - x;
+    MINI.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { wctx.fillStyle = C[ch]; wctx.fillRect(fx(x), y0 + y, 1, 1); } }));
+    const leg = Math.floor(now / 70) % 2;
+    wctx.fillStyle = C.N; wctx.fillRect(fx(2 + leg), y0 + 6, 1, 1); wctx.fillRect(fx(6 - leg), y0 + 6, 1, 1);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function transitionPixel(dir, mid, done) {
+  if (reduced) { mid(); done(); return; }
+  const R = rng((Math.random() * 1e9) | 0), cells = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const p = dir > 0 ? x / GW : 1 - x / GW;
+    cells.push({ x, y, t: p * .68 + R() * .32, c: R() < .1 ? C.W : BAND[Math.floor(y / GH * 5)] });
+  }
+  const T = 330; let t0 = performance.now(), phase = 0;
+  const step = now => {
+    const p = (now - t0) / T; wctx.clearRect(0, 0, GW, GH);
+    for (const c of cells) if (phase === 0 ? c.t < p : c.t >= p) { wctx.fillStyle = c.c; wctx.fillRect(c.x, c.y, 1, 1); }
+    if (p >= 1) {
+      if (phase === 0) { phase = 1; t0 = now; mid(); }
+      else { wctx.clearRect(0, 0, GW, GH); done(); return; }
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ═════════ Speaker notes + timer ═════════ */
+const notes = document.getElementById('notes');
+let tStart = null;
+function showNotes() {
+  const s = slides[cur];
+  notes.querySelector('.sn').textContent = `${cur + 1} / ${N} · ${s.dataset.title || ''}`;
+  notes.querySelector('.tm').textContent = s.dataset.time || '—';
+  notes.querySelector('.nt').textContent = (s.dataset.notes || '').replace(/^\s+/gm, '');
+}
+
+/* ═════════ Navigation ═════════ */
+let cur = -1, busy = false;
+function activate(n) {
+  if (cur >= 0) { slides[cur].classList.remove('is-active'); pxBySlide[cur].forEach(p => p.stop()); }
+  cur = n; const s = slides[n];
+  void s.offsetWidth;                         // restarts the CSS animations
+  s.classList.add('is-active');
+  stage.dataset.theme = s.classList.contains('t-navy') ? 'navy' : 'white';
+  pxBySlide[n].forEach((p, i) => p.start(180 + i * 120));
+  counters(s);
+  segs.forEach((g, i) => { g.classList.toggle('done', i < n); g.classList.toggle('cur', i === n); });
+  stage.dataset.cur = n + 1;
+  history.replaceState(null, '', '#' + (n + 1));
+  showNotes();
+}
+function go(n) {
+  n = Math.max(0, Math.min(N - 1, n));
+  if (busy || n === cur) return;
+  if (tStart === null) tStart = performance.now();
+  busy = true;
+  transition(n > cur ? 1 : -1, () => activate(n), () => { busy = false; }, cur, n);
+}
+const next = () => go(cur + 1), prev = () => go(cur - 1);
+$$('[data-go]').forEach(a => a.addEventListener('click', e => { e.stopPropagation();
+  go(slides.findIndex(s => s.id === a.dataset.go)); }));
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(N - 1);
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (k === 'n' || k === 'N') document.body.classList.toggle('show-notes');
+  else if (k === 'c' || k === 'C') document.body.classList.toggle('native-cursor');
+  else if (k === 'r' || k === 'R') tStart = performance.now();
+});
+stage.addEventListener('click', e => {
+  if (e.target.closest('a,button,.seg')) return;
+  (e.clientX < innerWidth * .28 ? prev : next)();
+});
+let wheelLock = 0;
+addEventListener('wheel', e => {
+  const now = performance.now(); if (now < wheelLock || Math.abs(e.deltaY) < 25) return;
+  wheelLock = now + 850; (e.deltaY > 0 ? next : prev)();
+}, { passive: true });
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
+});
+
+/* ═════════ Cursor, parallax, main loop ═════════ */
+const cursor = document.getElementById('cursor'), elapsed = notes.querySelector('.el');
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, pmx = 0, pmy = 0, idleT;
+addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY; cursor.classList.remove('idle');
+  clearTimeout(idleT); idleT = setTimeout(() => cursor.classList.add('idle'), 2500);
+  cursor.classList.toggle('big', !!e.target.closest('.card,.seg'));
+});
+function loop(now) {
+  cx += (mx - cx) * .22; cy += (my - cy) * .22;
+  cursor.style.transform = `translate(${cx}px,${cy}px)`;
+  const tmx = (mx / innerWidth - .5) * 2, tmy = (my / innerHeight - .5) * 2;
+  pmx += (tmx - pmx) * .06; pmy += (tmy - pmy) * .06;
+  if (!reduced) { stage.style.setProperty('--mx', pmx.toFixed(3)); stage.style.setProperty('--my', pmy.toFixed(3)); }
+  if (cur >= 0) pxBySlide[cur].forEach(p => p.frame(now));
+  if (tStart !== null) { const s = Math.floor((now - tStart) / 1000); elapsed.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  requestAnimationFrame(loop);
+}
+
+/* ═════════ Start ═════════ */
+const fromHash = () => Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+addEventListener('hashchange', () => { const n = fromHash(); if (n !== cur) go(n); });
+window.deck = { go, next, prev, get current() { return cur; } };
+activate(fromHash());
+requestAnimationFrame(loop);
+setTimeout(() => document.getElementById('hint').classList.add('gone'), 4200);
+})();
+</script>
+</body>
+</html>

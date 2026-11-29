@@ -1,12 +1,12 @@
-"""Évaluation du moteur GELÉ sur le jeu en aveugle (anomalies et pièges conçus par un agent IA indépendant
-qui n'a vu ni le moteur ni les tests).
+"""Evaluation of the FROZEN engine on a blind set (anomalies and traps designed by an independent AI agent
+that saw neither the engine nor the tests).
 
-Correspondance, fondée uniquement sur la vérité terrain de l'agent concepteur (identifiants de pièces et périodes) :
-- un constat publié « touche » une anomalie s'il cite l'une de ses pièces (clés ou sources) ou porte sur l'une de
-  ses périodes (T01/T02 : clé [rubrique, période]) ; il ne « déclenche » un piège que s'il cite l'une de ses pièces ;
-- seuls comptent les constats NOUVEAUX par rapport au jeu de base (écart mensuel modifié, ou constat absent du base) ;
-- anomalie détectée = touchée par au moins un constat nouveau ; piège déclenché = idem, par ses pièces ;
-- faux positif = constat qui ne touche ni une anomalie en aveugle, ni une anomalie déjà présente dans le jeu de base.
+Matching is based only on the designer agent's ground truth (document identifiers and periods):
+- a published finding "hits" an anomaly if it cites one of its documents (keys or sources) or concerns one of its
+  periods (T01/T02: key [box, period]); it "triggers" a trap only if it cites one of the trap's documents;
+- only findings that are NEW compared with the base set count (changed monthly gap, or finding absent from the base);
+- detected anomaly = hit by at least one new finding; triggered trap = same, through its documents;
+- false positive = finding that hits neither a blind anomaly nor an anomaly already present in the base set.
 """
 import hashlib
 import importlib
@@ -19,6 +19,7 @@ engine = importlib.import_module(ENGINE_NAME)
 
 HERE = Path(__file__).resolve().parent
 BLIND = HERE / "out" / (sys.argv[2] if len(sys.argv) > 2 else "blind")
+TYPE_EN = {"anomalie": "anomaly", "piege": "trap", "piège": "trap"}  # item types as written by the blind-set authors
 
 
 def wilson(k, n, z=1.96):
@@ -52,8 +53,8 @@ def main():
     findings, _ = engine.run(engine.load(BLIND / "data"))
     base, _ = engine.run(engine.load(BLIND / "base"))
     pub = [f for f in findings if f["statut"] == "publié"]
-    # Ne compte que ce que l'injection a CHANGÉ par rapport au jeu de base : un écart mensuel déjà présent
-    # (anomalies connues du même mois) ne peut pas être crédité à une anomalie en aveugle.
+    # Count only what the injection CHANGED compared with the base set: a monthly gap already present
+    # (known anomalies of the same month) cannot be credited to a blind anomaly.
     base_month = {(f["test"], f["period"]): f["ecart"] for f in base if f["statut"] == "publié" and f["test"] in ("T01", "T02")}
     base_keys = {json.dumps(f["keys"]) for f in base if f["statut"] == "publié" and f["test"] not in ("T01", "T02")}
     new = []
@@ -68,7 +69,7 @@ def main():
     pieges = [t for t in truth if t["type"].startswith("pi")]
 
     def credit(f, t):
-        """Crédit strict : pièce citée, ou écart mensuel nouveau égal (à 1 € près) au montant de l'anomalie."""
+        """Strict credit: document cited, or new monthly gap equal (within EUR 1) to the anomaly amount."""
         if touches(f, t, use_periods=False):
             return "exact"
         if "delta" in f and touches(f, t):
@@ -87,9 +88,9 @@ def main():
             mark = ", ".join(k for k, v in c.items() if v == "exact")
         elif c:
             partial += 1
-            mark = "écart modifié, montant masqué ou différent (" + ", ".join(c) + ")"
+            mark = "gap changed, amount masked or different (" + ", ".join(c) + ")"
         else:
-            mark = "**non détectée**"
+            mark = "**not detected**"
         rows.append((t, mark))
     unexplained = [f for i, f in enumerate(new) if i not in explained]
     triggered = 0
@@ -97,30 +98,32 @@ def main():
         hit = [f for f in unexplained if touches(f, t, use_periods=False)
                or (touches(f, t) and abs(abs(f.get("delta", f["ecart"])) - t["tva_en_jeu_centimes"]) <= engine.TOL)]
         triggered += bool(hit)
-        rows.append((t, f"**déclenché à tort** ({', '.join(f['test'] + ' ' + f['period'] for f in hit)})" if hit else "non déclenché ✓"))
+        rows.append((t, f"**wrongly triggered** ({', '.join(f['test'] + ' ' + f['period'] for f in hit)})" if hit else "not triggered ✓"))
     precision = 1 - len(unexplained) / len(new) if new else 1.0
     sha = hashlib.sha256((HERE / f"{ENGINE_NAME}.py").read_bytes()).hexdigest()
 
     md = []
     w = md.append
-    w(f"Moteur évalué : `{ENGINE_NAME}.py`, règles `{engine.RULES_VERSION}`, empreinte `{sha[:16]}…` (présente dans le registre de gel : "
-      f"{'oui' if sha in (HERE / 'out' / 'GEL-MOTEUR.txt').read_text(encoding='utf-8') else '**NON**'}). "
-      "Jeu conçu par un agent IA indépendant, sans accès au moteur, aux tests ni au document projet. "
-      "Notation stricte : seuls comptent les constats nouveaux par rapport au jeu de base ; une détection mensuelle "
-      "n'est créditée que si l'écart ajouté égale le montant de l'anomalie (à 1 € près).\n")
-    w(f"- **Anomalies détectées au montant exact : {detected} / {len(anomalies)}** (rappel {detected / len(anomalies):.0%}, IC 95 % de Wilson {wilson(detected, len(anomalies))}) ; "
-      f"{partial} autre(s) signalée(s) avec un montant faussé.")
-    w(f"- **Fausses alertes : {len(unexplained)} constat(s) nouveau(x) non expliqué(s) par une anomalie**, sur {len(new)} "
-      f"(précision {precision:.0%}, IC 95 % {wilson(len(new) - len(unexplained), len(new))}). Pièges mis en cause sans ambiguïté (pièce citée ou montant identique) : "
-      f"{triggered} / {len(pieges)} ; l'attribution des autres fausses alertes est analysée sous le tableau.\n")
-    w("| # | Type | Description (agent concepteur) | Article | Résultat |\n|---|---|---|---|---|")
+    w(f"Engine evaluated: `{ENGINE_NAME}.py`, rules `{engine.RULES_VERSION}`, hash `{sha[:16]}…` (listed in the freeze register: "
+      f"{'yes' if sha in (HERE / 'out' / 'FREEZE-REGISTER.txt').read_text(encoding='utf-8') else '**NO**'}). "
+      "Set designed by an independent AI agent, with no access to the engine, the tests or the project document. "
+      "Strict scoring: only findings that are new compared with the base set count; a monthly detection "
+      "is credited only if the added gap equals the anomaly amount (within €1).\n")
+    w(f"- **Anomalies detected at the exact amount: {detected} / {len(anomalies)}** (recall {detected / len(anomalies):.0%}, "
+      f"Wilson 95% CI {wilson(detected, len(anomalies))}); {partial} other(s) flagged with a wrong amount.")
+    w(f"- **False alerts: {len(unexplained)} new finding(s) not explained by an anomaly**, out of {len(new)} "
+      f"(precision {precision:.0%}, 95% CI {wilson(len(new) - len(unexplained), len(new))}). Traps clearly implicated "
+      f"(document cited or identical amount): {triggered} / {len(pieges)}; the attribution of the other false alerts "
+      "is analysed below the table.\n")
+    w("| # | Type | Description (designer agent, in French) | Article | Result |\n|---|---|---|---|---|")
     for t, mark in rows:
-        w(f"| {t['id']} | {t['type']} | {t['description']} | {t.get('article', '')} | {mark} |")
+        w(f"| {t['id']} | {TYPE_EN.get(t['type'], t['type'])} | {t['description']} | {t.get('article', '')} | {mark} |")
     if unexplained:
-        w("\nConstats non expliqués : " + "; ".join(f"{f['test']} {f['period']} ({f.get('delta', f['ecart']) / 100:+.2f} €)" for f in unexplained))
+        w("\nUnexplained findings: " + "; ".join(f"{f['test']} {f['period']} ({f.get('delta', f['ecart']) / 100:+.2f} €)"
+                                                 for f in unexplained))
     out = dict(detected=detected, partial=partial, n_anomalies=len(anomalies), triggered=triggered, n_pieges=len(pieges),
                precision=precision, unexplained=len(unexplained), markdown="\n".join(md))
-    (BLIND / f"RESULTATS-{ENGINE_NAME}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    (BLIND / f"RESULTS-{ENGINE_NAME}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("\n".join(md))
 
 

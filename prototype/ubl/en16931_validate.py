@@ -1,13 +1,13 @@
-"""Validation sémantique EN 16931 des factures UBL d'Acme (schematron officiel du CEN, compilé en XSLT 2.0).
+"""EN 16931 semantic validation of Acme's UBL invoices (official CEN schematron, compiled to XSLT 2.0).
 
-Prérequis (à installer par l'équipe) :
+Prerequisites (to be installed by the team):
     pip install saxonche
-    Télécharger la dernière version « validation-artefacts » de https://github.com/ConnectingEurope/eInvoicing-EN16931/releases
-    et placer le fichier XSLT UBL (nom du type EN16931-UBL-validation.xslt) dans prototype/ubl/en16931/
+    Download the latest "validation-artefacts" release from https://github.com/ConnectingEurope/eInvoicing-EN16931/releases
+    and put the UBL XSLT file (named like EN16931-UBL-validation.xslt) in prototype/ubl/en16931/
 
-    python prototype/ubl/en16931_validate.py [nombre de documents, défaut 200]
+    python prototype/ubl/en16931_validate.py [number of documents, default 200]
 
-Résultat : prototype/out/ubl/RESULTAT-EN16931.md (erreurs fatales et avertissements par règle).
+Output: prototype/out/ubl/RESULT-EN16931.md (fatal errors and warnings per rule).
 """
 import collections
 import sys
@@ -22,10 +22,10 @@ def main():
     try:
         from saxonche import PySaxonProcessor
     except ImportError:
-        sys.exit("saxonche absent : pip install saxonche")
+        sys.exit("saxonche missing: pip install saxonche")
     xslts = sorted((HERE / "en16931").glob("*UBL*.xslt"))
     if not xslts:
-        sys.exit("XSLT EN 16931 (UBL) absent de prototype/ubl/en16931/")
+        sys.exit("EN 16931 XSLT (UBL) missing from prototype/ubl/en16931/")
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
     docs = sorted(XML.glob("*.xml"))[:n]
     from lxml import etree
@@ -46,14 +46,14 @@ def main():
                     fatal[rule] += 1
                     f_here += 1
             docs_ok += f_here == 0
-    lines = [f"- Schematron officiel EN 16931 (UBL), fichier `{xslts[0].name}` : **{docs_ok} documents sans erreur fatale "
-             f"sur {len(docs)}**.",
-             "- Erreurs fatales par règle : " + (", ".join(f"{r} ×{c}" for r, c in fatal.most_common()) or "aucune") + ".",
-             "- Avertissements par règle : " + (", ".join(f"{r} ×{c}" for r, c in warn.most_common()) or "aucun") + ".",
-             "- Historique : un premier passage donnait 0 document conforme sur 200 (règles BR-08 et BR-10 : adresses "
-             "postales ; BR-S-02 : numéro de TVA du vendeur). Le générateur UBL a été complété (adresses, numéro de TVA "
-             "calculé à partir du SIREN), puis la validation relancée sur tout le flux."]
-    (HERE.parent / "out" / "ubl" / "RESULTAT-EN16931.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines = [f"- Official EN 16931 schematron (UBL), file `{xslts[0].name}`: **{docs_ok} documents without a fatal error "
+             f"out of {len(docs)}**.",
+             "- Fatal errors per rule: " + (", ".join(f"{r} ×{c}" for r, c in fatal.most_common()) or "none") + ".",
+             "- Warnings per rule: " + (", ".join(f"{r} ×{c}" for r, c in warn.most_common()) or "none") + ".",
+             "- History: a first run gave 0 compliant documents out of 200 (rules BR-08 and BR-10: postal addresses; "
+             "BR-S-02: seller VAT number). The UBL generator was completed (addresses, VAT number computed from the "
+             "SIREN), then the validation was run again on the whole flow."]
+    (HERE.parent / "out" / "ubl" / "RESULT-EN16931.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 

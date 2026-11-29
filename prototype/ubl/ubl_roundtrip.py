@@ -1,13 +1,14 @@
-"""Flux e-invoicing d'Acme en UBL 2.1 : génération, validation XSD officielle OASIS, relecture, moteur inchangé.
+"""Acme's e-invoicing flow in UBL 2.1: generation, official OASIS XSD validation, read-back, unchanged engine.
 
-1. Chaque ligne de einvoicing.csv devient un document UBL 2.1 (Invoice, code 380 ; CreditNote, code 381).
-2. Chaque document est validé contre le schéma officiel (ubl/schema/xsd/maindoc/UBL-*-2.1.xsd).
-3. Les documents sont relus pour reconstituer einvoicing.csv, puis comparés champ par champ à l'original.
-4. Le moteur est exécuté sur le jeu reconstitué : ses constats doivent être identiques.
+1. Each row of einvoicing.csv becomes a UBL 2.1 document (Invoice, code 380; CreditNote, code 381).
+2. Each document is validated against the official schema (ubl/schema/xsd/maindoc/UBL-*-2.1.xsd).
+3. The documents are read back to rebuild einvoicing.csv, then compared field by field with the original.
+4. The engine is run on the rebuilt set: its findings must be identical.
 
-Limites : validation **syntaxique** UBL 2.1 seulement ; les règles sémantiques EN 16931 et le profil français
-(schematron, mentions de la réforme) ne sont pas vérifiés. La nature (biens / services) et l'option pour les débits
-sont portées dans cbc:Note, faute de champ structuré dans le CSV source.
+Limits: this script checks UBL 2.1 **syntax** only; the EN 16931 semantic rules are checked separately by
+en16931_validate.py, and the French profile of the reform is not checked. The nature (goods / services) and the
+option to pay VAT on debits are carried in cbc:Note, because the source CSV has no structured field for them.
+The XML content itself (notes, item names) stays in French: it is invoice data, and the read-back parses it.
 """
 import csv
 import shutil
@@ -44,23 +45,23 @@ def sub(parent, tag, text=None, **attrs):
 
 
 def tva_fr(siren):
-    """Numéro de TVA intracommunautaire français : FR + clé + SIREN, clé = (12 + 3 × (SIREN mod 97)) mod 97."""
+    """French intra-EU VAT number: FR + key + SIREN, key = (12 + 3 × (SIREN mod 97)) mod 97."""
     return f"FR{(12 + 3 * (int(siren) % 97)) % 97:02d}{siren}"
 
 
 def party(parent, tag, pid, name):
     p = sub(sub(parent, CAC + tag), CAC + "Party")
-    addr = sub(p, CAC + "PostalAddress")              # adresse fictive (BR-08 / BR-10)
+    addr = sub(p, CAC + "PostalAddress")              # fictitious address (BR-08 / BR-10)
     sub(addr, CBC + "CityName", "Paris")
     sub(addr, CBC + "PostalZone", "75001")
     sub(sub(addr, CAC + "Country"), CBC + "IdentificationCode", "FR")
-    if pid.isdigit():                                # numéro de TVA (BR-S-02)
+    if pid.isdigit():                                # VAT number (BR-S-02)
         pts = sub(p, CAC + "PartyTaxScheme")
         sub(pts, CBC + "CompanyID", tva_fr(pid))
         sub(sub(pts, CAC + "TaxScheme"), CBC + "ID", "VAT")
     le = sub(p, CAC + "PartyLegalEntity")
     sub(le, CBC + "RegistrationName", name)
-    sub(le, CBC + "CompanyID", pid, schemeID="0002")      # 0002 : SIREN
+    sub(le, CBC + "CompanyID", pid, schemeID="0002")      # 0002: SIREN
 
 
 def to_ubl(r):
@@ -161,18 +162,18 @@ def main():
     canon = lambda fs: sorted((x["test"], x["period"], x["ecart"], x["statut"]) for x in fs)
     same = canon(engine.run(engine.load(SRC))[0]) == canon(engine.run(engine.load(data2))[0])
     dt = time.perf_counter() - t0
-    md = (f"- **{len(rows)} documents UBL 2.1** générés à partir du flux d'Acme "
-          f"({sum(r['type'] == 'AVOIR' for r in rows)} avoirs en CreditNote, les autres en Invoice).\n"
-          f"- **Validation contre le schéma officiel OASIS UBL 2.1** : {len(rows) - len(invalid)} valides sur {len(rows)}"
-          + (f" (premier échec : {invalid[0]})" if invalid else "") + ".\n"
-          f"- **Relecture des XML** : {len(back) - len({d[0] for d in diffs})} documents sur {len(back)} identiques, champ "
-          f"par champ, au flux d'origine.\n"
-          f"- **Moteur sur le flux relu depuis l'UBL** : constats {'**identiques**' if same else '**différents**'} à ceux "
-          f"du flux CSV.\n- Durée totale : {dt:.1f} s.\n"
-          "- Validation sémantique EN 16931 : voir ci-dessous (`en16931_validate.py`). Limites : profil français de la "
-          "réforme non vérifié ; nature et option pour les débits portées en note faute de champ structuré dans la source ; "
-          "adresses fictives.")
-    (OUT / "RESULTAT-UBL.md").write_text(md + "\n", encoding="utf-8")
+    md = (f"- **{len(rows)} UBL 2.1 documents** generated from Acme's flow "
+          f"({sum(r['type'] == 'AVOIR' for r in rows)} credit notes as CreditNote, the others as Invoice).\n"
+          f"- **Validation against the official OASIS UBL 2.1 schema**: {len(rows) - len(invalid)} valid out of {len(rows)}"
+          + (f" (first failure: {invalid[0]})" if invalid else "") + ".\n"
+          f"- **Read-back of the XML files**: {len(back) - len({d[0] for d in diffs})} documents out of {len(back)} identical, "
+          f"field by field, to the original flow.\n"
+          f"- **Engine on the flow read back from UBL**: findings {'**identical**' if same else '**different**'} to those "
+          f"on the CSV flow.\n- Total time: {dt:.1f} s.\n"
+          "- EN 16931 semantic validation: see below (`en16931_validate.py`). Limits: French profile of the reform not "
+          "checked; nature and option to pay VAT on debits carried in a note, because the source has no structured field "
+          "for them; fictitious addresses.")
+    (OUT / "RESULT-UBL.md").write_text(md + "\n", encoding="utf-8")
     print(md)
 
 

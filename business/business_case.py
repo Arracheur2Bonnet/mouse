@@ -1,62 +1,66 @@
-"""Business case Mouse : ROI client calculé sur Acme (à partir des écarts du prototype) et compte de résultat 3 ans.
+"""Mouse business case: client ROI computed on Acme (from the prototype gaps) and 3-year profit and loss.
 
-Chaque nombre est soit calculé à partir des données du prototype, soit une HYPOTHÈSE nommée ci-dessous.
-    python business/business_case.py   →  business/BUSINESS-CASE.md
+Each number is either computed from the prototype data or a named ASSUMPTION below.
+    python business/business_case.py   ->  business/BUSINESS-CASE.md
 """
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TRUTH = json.loads((ROOT / "prototype" / "out" / "data" / "anomalies.json").read_text(encoding="utf-8"))
+sys.path.insert(0, str(ROOT / "prototype"))
+from report import ANOMALY_EN  # noqa: E402  (English labels of the reference anomalies; the source data stays French)
 
-# ───────────────────────── HYPOTHÈSES (à valider avec l'équipe Indirect Tax) ─────────────────────────
+# ───────────────────────── ASSUMPTIONS (to be validated with the Indirect Tax team) ─────────────────────────
 H = dict(
-    taux_interet_mensuel=0.002,          # CGI art. 1727 : 0,20 % par mois (fait)
-    mois_sans_mouse=24,                  # hyp. : écart découvert ~2 ans après la période (contrôle, ou future CA3 pré-remplie)
-    mois_avec_mouse=3,                   # hyp. : écart traité ~3 mois après la période (revue trimestrielle)
-    taux_tva_lic=0.20,                   # hyp. : taux applicable si l'exonération des LIC est remise en cause
-    jours_revue_manuelle=12,             # hyp. : revue TVA / FEC annuelle faite à la main par l'équipe finance
-    cout_jour_finance=650,               # hyp. : coût complet d'une journée de l'équipe finance (€)
-    jours_dossier_sans=10, jours_dossier_avec=2,   # hyp. : constitution du dossier de contrôle
-    prix_check=12_500, prix_readiness_1num=15_000,  # offre : palier d'entrée ajusté à 15 k€ après ce calcul (voir §1)
-    # coûts internes KPMG
-    cout_heure_avocat=(180, 250),        # hyp. : coût complet interne d'une heure d'avocat, fourchette (€)
-    cout_heure_data=110,                 # hyp. : coût complet interne d'une heure data analyst (€)
-    llm_infra_par_declaration=2.0,       # hyp. : plafond (LLM + infrastructure) par déclaration analysée (€)
+    taux_interet_mensuel=0.002,          # CGI art. 1727: 0.20% per month (fact)
+    mois_sans_mouse=24,                  # assumption: gap found ~2 years after the period (audit, or future pre-filled CA3)
+    mois_avec_mouse=3,                   # assumption: gap dealt with ~3 months after the period (quarterly review)
+    taux_tva_lic=0.20,                   # assumption: rate that applies if the exemption of intra-EU supplies is challenged
+    jours_revue_manuelle=12,             # assumption: annual VAT / FEC review done by hand by the finance team
+    cout_jour_finance=650,               # assumption: full cost of one finance-team day (EUR)
+    jours_dossier_sans=10, jours_dossier_avec=2,   # assumption: building the audit file
+    prix_check=12_500, prix_readiness_1num=15_000,  # offer: entry tier lowered to EUR 15k after this calculation (see §1)
+    # KPMG internal costs
+    cout_heure_avocat=(180, 250),        # assumption: full internal cost of one lawyer hour, range (EUR)
+    cout_heure_data=110,                 # assumption: full internal cost of one data-analyst hour (EUR)
+    llm_infra_par_declaration=2.0,       # assumption: ceiling (LLM + infrastructure) per return analysed (EUR)
     constats_par_entite_trimestre=5, minutes_par_constat=10,
-    numeros_tva_par_abonne=3, panier_moyen=40_000,  # paliers : 1 numéro 15 k€ · 2–5 numéros 40 k€ · 6–10 numéros 70 k€
-    support_par_abonne_an=1_500,         # hyp. : onboarding, support, connecteur (€)
-    heures_consultation_trimestre=3,     # hyp. : rédaction de la consultation trimestrielle (fourchette 2–4 h par client)
-    heures_par_check=10,                 # hyp. : livraison d'un Check, revue et consultation (fourchette 8–12 h)
-    frais_commerciaux=0.10,              # hyp. : temps commercial des associés et marketing, en % du CA
-    plateforme_an=150_000,               # hyp. : hébergement, sécurité, part de Digital Gateway refacturée (€/an)
+    numeros_tva_par_abonne=3, panier_moyen=40_000,  # tiers: 1 number EUR 15k · 2–5 numbers EUR 40k · 6–10 numbers EUR 70k
+    support_par_abonne_an=1_500,         # assumption: onboarding, support, connector (EUR)
+    heures_consultation_trimestre=3,     # assumption: drafting the quarterly consultation (range 2–4 h per client)
+    heures_par_check=10,                 # assumption: delivery of one Check, review and consultation (range 8–12 h)
+    frais_commerciaux=0.10,              # assumption: partners' sales time and marketing, as a % of revenue
+    plateforme_an=150_000,               # assumption: hosting, security, re-invoiced share of Digital Gateway (EUR/year)
 )
-BUILD = [  # (poste, ETP, mois, coût mensuel complet par ETP en €) — hypothèses
-    ("POC : data engineers", 2, 3, 14_000), ("POC : avocats TVA (mi-temps)", 1, 3, 30_000),
-    ("Bêta : data engineers", 2, 6, 14_000), ("Bêta : avocats TVA (mi-temps)", 1, 6, 30_000),
-    ("Industrialisation Digital Gateway (intégration, sécurité, DPIA)", 3, 3, 15_000),
+BUILD = [  # (item, FTE, months, full monthly cost per FTE in EUR) — assumptions
+    ("POC: data engineers", 2, 3, 14_000), ("POC: VAT lawyers (half-time)", 1, 3, 30_000),
+    ("Beta: data engineers", 2, 6, 14_000), ("Beta: VAT lawyers (half-time)", 1, 6, 30_000),
+    ("Digital Gateway industrialisation (integration, security, DPIA)", 3, 3, 15_000),
 ]
-MAINTENANCE_AN = [("Avocat responsable TVA (0,3 ETP)", 0.3 * 12 * 30_000),
-                  ("Data analyst, double signature et non-régression (0,5 ETP)", 0.5 * 12 * 14_000),
-                  ("Revue lois de finances / BOFiP (40 h d'avocat × 2 par an)", 80 * 215)]
-SCENARIOS = {"bas": [8, 30, 70], "central": [15, 60, 150], "haut": [25, 100, 250]}   # abonnés Readiness en fin d'année
-CHECKS = {"bas": [15, 25, 40], "central": [28, 50, 80], "haut": [40, 80, 120]}        # Mouse Check vendus par an (central A1 = 28, cohérent avec le calcul du bas vers le haut, §3)
+MAINTENANCE_AN = [("VAT lead lawyer (0.3 FTE)", 0.3 * 12 * 30_000),
+                  ("Data analyst, double sign-off and non-regression (0.5 FTE)", 0.5 * 12 * 14_000),
+                  ("Review of finance laws / BOFiP (40 lawyer hours × 2 per year)", 80 * 215)]
+SCENARIOS = {"bas": [8, 30, 70], "central": [15, 60, 150], "haut": [25, 100, 250]}   # Readiness subscribers at year end
+CHECKS = {"bas": [15, 25, 40], "central": [28, 50, 80], "haut": [40, 80, 120]}        # Mouse Checks sold per year (central Y1 = 28, consistent with the bottom-up calculation, §3)
+SCENARIO_EN = {"bas": "low", "central": "central", "haut": "high"}
 
 
 def eur(x):
-    return f"{x:,.0f} €".replace(",", " ")
+    return ("-" if x < 0 else "") + f"€{abs(x):,.0f}"
 
 
 def roi_acme():
     t = TRUTH
     rows = []
     def droits(code, montant, nature):
-        rows.append((code, t[code]["label"], nature, montant))
+        rows.append((code, ANOMALY_EN.get(t[code]["label"], t[code]["label"]), nature, montant))
     for c in ("A01", "A03", "A08", "A10", "A13", "A14"):
-        droits(c, abs(t[c]["tva"]) / 100, "droits")
-    droits("A04", t["A04"]["extra_deduction"] / 100, "droits")
-    droits("A05", abs(t["A05"]["tva"]) / 100, "droits")
-    droits("A12", t["A12"]["base"] / 100 * H["taux_tva_lic"], "droits (si exonération remise en cause)")
+        droits(c, abs(t[c]["tva"]) / 100, "tax due")
+    droits("A04", t["A04"]["extra_deduction"] / 100, "tax due")
+    droits("A05", abs(t["A05"]["tva"]) / 100, "tax due")
+    droits("A12", t["A12"]["base"] / 100 * H["taux_tva_lic"], "tax due (if the exemption is challenged)")
     recup = sum(abs(t[c]["tva"]) for c in ("A02", "A06", "A07", "A11")) / 100
     amende_aic = 0.05 * t["A09"]["tva"] / 100
     decalage_a15 = t["A15"]["tva"] / 100
@@ -98,86 +102,90 @@ def main():
     r = roi_acme()
     L = []
     w = L.append
-    w("# Mouse — business case (calculé)\n")
-    w("> Toutes les valeurs sont calculées par `business/business_case.py` à partir des écarts du prototype (données fictives "
-      "d'Acme) et d'**hypothèses nommées** en tête du script. Les hypothèses sont à valider avec l'équipe Indirect Tax ; "
-      "aucune n'est présentée comme un fait.\n")
-    w("## 1. Valeur pour le client : Acme (exercice 01/09/2026–31/08/2027)\n")
-    w("Les **droits** ne sont pas une économie : ils sont dus de toute façon. La valeur vient de la TVA récupérée, des intérêts "
-      "évités grâce à une régularisation rapide, du temps gagné et, le cas échéant, des amendes évitées.\n")
-    w("| Anomalie | Nature | Montant |\n|---|---|---|")
+    w("# Mouse — business case (computed)\n")
+    w("> All values are computed by `business/business_case.py` from the prototype gaps (fictitious Acme data) and from "
+      "**named assumptions** at the top of the script. The assumptions must be validated with the Indirect Tax team; "
+      "none is presented as a fact. CA3 is the French VAT return; FEC is the statutory accounting entries file.\n")
+    w("## 1. Value for the client: Acme (financial year 01/09/2026–31/08/2027)\n")
+    w("The **tax due** is not a saving: it is owed in any case. The value comes from the VAT recovered, the interest "
+      "avoided thanks to a quick correction, the time saved and, where relevant, the fines avoided.\n")
+    w("| Anomaly | Nature | Amount |\n|---|---|---|")
     for code, label, nat, m in r["rows"]:
         w(f"| {code} {label} | {nat} | {eur(m)} |")
-    w(f"| A02, A06, A07, A11 | **TVA récupérable** (surdéclaration, déductions oubliées) | **{eur(r['recup'])}** |")
-    w(f"| A09 | amende de 5 % sur AIC non autoliquidées (CGI art. 1788 A-4 🔎), TVA neutre | {eur(r['amende_aic'])} |")
-    w(f"| A15 | décalage de déduction (intérêts seulement) | base {eur(r['decalage'])} |")
-    w(f"\nDroits en jeu : {eur(r['droits'])}. Intérêts de retard (0,20 %/mois) : {eur(r['i_sans'])} si l'écart est découvert "
-      f"en contrôle à ~{H['mois_sans_mouse']} mois (hyp.), {eur(r['i_avec'])} s'il est traité à ~{H['mois_avec_mouse']} mois avec Mouse.\n")
-    w("| Composante de valeur | Montant |\n|---|---|")
-    w(f"| TVA récupérée | {eur(r['recup'])} |")
-    w(f"| Intérêts de retard évités | {eur(r['i_sans'] - r['i_avec'])} |")
-    w(f"| Temps de l'équipe finance gagné (revue et dossier, hyp.) | {eur(r['temps'])} |")
-    w(f"| **Valeur prudente (sans amende)** | **{eur(r['valeur_prudente'])}** |")
-    w(f"| Valeur haute (avec amende AIC évitée) | {eur(r['valeur_haute'])} |")
-    w(f"| Prix année 1 (Check {eur(H['prix_check'])} + Readiness 1 numéro {eur(H['prix_readiness_1num'])}) | {eur(r['prix'])} |")
+    w(f"| A02, A06, A07, A11 | **Recoverable VAT** (over-declaration, missed deductions) | **{eur(r['recup'])}** |")
+    w(f"| A09 | 5% fine on intra-EU acquisitions not self-assessed (CGI art. 1788 A-4 🔎), VAT neutral | {eur(r['amende_aic'])} |")
+    w(f"| A15 | deduction timing shift (interest only) | base {eur(r['decalage'])} |")
+    w(f"\nTax due at stake: {eur(r['droits'])}. Late-payment interest (0.20%/month): {eur(r['i_sans'])} if the gap is found "
+      f"in an audit after ~{H['mois_sans_mouse']} months (assumption), {eur(r['i_avec'])} if it is dealt with after "
+      f"~{H['mois_avec_mouse']} months with Mouse.\n")
+    w("| Value component | Amount |\n|---|---|")
+    w(f"| VAT recovered | {eur(r['recup'])} |")
+    w(f"| Late-payment interest avoided | {eur(r['i_sans'] - r['i_avec'])} |")
+    w(f"| Finance team time saved (review and audit file, assumption) | {eur(r['temps'])} |")
+    w(f"| **Prudent value (without fine)** | **{eur(r['valeur_prudente'])}** |")
+    w(f"| High value (with the AIC fine avoided) | {eur(r['valeur_haute'])} |")
+    w(f"| Price, year 1 (Check {eur(H['prix_check'])} + Readiness 1 VAT number {eur(H['prix_readiness_1num'])}) | {eur(r['prix'])} |")
     ratio_p, ratio_h = r["valeur_prudente"] / r["prix"], r["valeur_haute"] / r["prix"]
-    w(f"| **Ratio valeur / prix, année 1 (Check + Readiness)** | **{ratio_p:.1f}** (prudent) · {ratio_h:.1f} (haut) |")
-    w(f"| **Ratio du Check seul** ({eur(H['prix_check'])}, qui trouve les écarts de l'exercice écoulé) | "
-      f"**{r['valeur_prudente'] / H['prix_check']:.1f}** (prudent) · {r['valeur_haute'] / H['prix_check']:.1f} (haut) |")
-    w(f"| Ratio de Readiness les années suivantes, **si** un volume d'écarts comparable se reproduit (hyp.) | "
+    w(f"| **Value / price ratio, year 1 (Check + Readiness)** | **{ratio_p:.1f}** (prudent) · {ratio_h:.1f} (high) |")
+    w(f"| **Ratio for the Check alone** ({eur(H['prix_check'])}, which finds the gaps of the past financial year) | "
+      f"**{r['valeur_prudente'] / H['prix_check']:.1f}** (prudent) · {r['valeur_haute'] / H['prix_check']:.1f} (high) |")
+    w(f"| Readiness ratio in the following years, **if** a comparable volume of gaps recurs (assumption) | "
       f"{r['valeur_prudente'] / H['prix_readiness_1num']:.1f} (prudent) |")
-    w(f"\n**Conséquence sur le prix.** Avec un palier d'entrée à 25 k€, la première année revenait à "
-      f"{eur(H['prix_check'] + 25_000)} pour une valeur prudente de {eur(r['valeur_prudente'])} (ratio "
-      f"{r['valeur_prudente'] / (H['prix_check'] + 25_000):.1f}). Le palier d'entrée (1 numéro de TVA) est donc ramené à "
-      f"**{eur(H['prix_readiness_1num'])}**. Paliers retenus : 1 numéro 15 k€ · 2 à 5 numéros 40 k€ · 6 à 10 numéros 70 k€ · "
-      f"dégressif au-delà.")
-    w("\nLecture honnête : sur Acme, la valeur prudente dépend surtout des intérêts évités, donc du montant des droits en jeu "
-      "et du délai de découverte. Le ratio n'est pas garanti : il augmente avec la taille des écarts et diminue pour une "
-      "entreprise déjà bien tenue. Le Check sert précisément à le mesurer avant l'abonnement.\n")
+    w(f"\n**Effect on the price.** With an entry tier at €25k, the first year came to "
+      f"{eur(H['prix_check'] + 25_000)} for a prudent value of {eur(r['valeur_prudente'])} (ratio "
+      f"{r['valeur_prudente'] / (H['prix_check'] + 25_000):.1f}). The entry tier (1 VAT number) is therefore lowered to "
+      f"**{eur(H['prix_readiness_1num'])}**. Tiers kept: 1 number €15k · 2 to 5 numbers €40k · 6 to 10 numbers €70k · "
+      f"decreasing above that.")
+    w("\nHonest reading: on Acme, the prudent value depends mostly on the interest avoided, so on the amount of tax due "
+      "at stake and on how long it takes to find the gap. The ratio is not guaranteed: it rises with the size of the "
+      "gaps and falls for a company whose books are already well kept. The Check is there precisely to measure it "
+      "before the subscription.\n")
 
-    w("## 2. Compte de résultat KPMG sur 3 ans\n")
-    w("Hypothèses : panier moyen 40 k€ par abonné (3 numéros de TVA) ; temps d’avocat = revue des constats + rédaction de la consultation trimestrielle (3 h par client) + livraison des Checks (10 h chacun) ; frais commerciaux 10 % du CA ; plateforme 150 k€/an ; Check à 12,5 k€ ; revue avocat 5 constats par entité "
-      "et par trimestre ; coût complet d'une heure d'avocat de 180 à 250 € (milieu de fourchette) ; LLM et infrastructure "
-      "≤ 2 € par déclaration ; support 1,5 k€ par abonné et par an. Toutes ces valeurs sont des hypothèses.\n")
+    w("## 2. KPMG profit and loss over 3 years\n")
+    w("Assumptions: average basket €40k per subscriber (3 VAT numbers); lawyer time = review of findings + drafting of "
+      "the quarterly consultation (3 h per client) + delivery of the Checks (10 h each); sales costs 10% of revenue; "
+      "platform €150k/year; Check at €12.5k; lawyer review of 5 findings per entity per quarter; full cost of a lawyer "
+      "hour from €180 to €250 (middle of the range); LLM and infrastructure ≤ €2 per return; support €1.5k per "
+      "subscriber per year. All these values are assumptions.\n")
     build = sum(e * m * c for _, e, m, c in BUILD)
-    w("**Coût de construction**\n\n| Poste | ETP | Mois | Coût |\n|---|---|---|---|")
+    w("**Build cost**\n\n| Item | FTE | Months | Cost |\n|---|---|---|---|")
     for n, e, m, c in BUILD:
         w(f"| {n} | {e} | {m} | {eur(e * m * c)} |")
     w(f"| **Total** | | | **{eur(build)}** |\n")
-    w("**Maintenance annuelle de la Bibliothèque**\n\n| Poste | Coût annuel |\n|---|---|")
+    w("**Annual maintenance of the Library**\n\n| Item | Annual cost |\n|---|---|")
     for n, v in MAINTENANCE_AN:
         w(f"| {n} | {eur(v)} |")
     w(f"| **Total** | **{eur(sum(v for _, v in MAINTENANCE_AN))}** |\n")
     for minutes in (10, 20):
-        w(f"**Scénarios, revue à {minutes} min par constat**\n")
-        w("| Scénario | Année | Abonnés (fin) | Chiffre d'affaires | Coûts d'exploitation (avocat, LLM, support) | Marge brute | Marge brute % | Résultat (après maintenance, commercial, plateforme) | Cumul après build |\n|---|---|---|---|---|---|---|---|---|")
+        w(f"**Scenarios, review at {minutes} min per finding**\n")
+        w("| Scenario | Year | Subscribers (end) | Revenue | Operating costs (lawyer, LLM, support) | Gross margin | Gross margin % | Result (after maintenance, sales, platform) | Cumulative after build |\n|---|---|---|---|---|---|---|---|---|")
         for sc in SCENARIOS:
             b, ys = pnl(sc, minutes)
             for i, y in enumerate(ys):
-                w(f"| {sc} | A{i + 1} | {SCENARIOS[sc][i]} | {eur(y['rev'])} | {eur(y['run'])} | {eur(y['gm'])} | "
+                w(f"| {SCENARIO_EN[sc]} | Y{i + 1} | {SCENARIOS[sc][i]} | {eur(y['rev'])} | {eur(y['run'])} | {eur(y['gm'])} | "
                   f"{y['gm_pct']:.0%} | {eur(y['ebit'])} | {eur(y['cum'])} |")
         w("")
-    w("**Critères d'arrêt proposés** :")
-    w("- en bêta, moins de 70 % de constats jugés pertinents par l'avocat ;")
-    w("- un temps de revue supérieur à 20 min par constat qualifié ;")
-    w("- moins de 2 clients pilotes prêts à payer.\n")
-    w("## 3. Marché, construit dans les deux sens\n")
-    w("**Du haut vers le bas** (hypothèses nommées) : 7 442 ETI en France en 2023 (INSEE Focus n° 372), toutes soumises à "
-      "l'émission électronique depuis le 01/09/2026 → environ 85 % non auditées par le réseau KPMG (hyp.) ≈ 6 300 → environ "
-      "30 % joignables par l'équipe Indirect Tax et ses partenaires (hyp.) ≈ 1 900 ETI adressables. Objectif an 3 : 150 "
-      "abonnés, soit environ 8 % des adressables.\n")
-    w("**Du bas vers le haut** (hypothèses nommées) : plus de 100 clients accompagnés sur l'e-invoicing par l'équipe → "
-      "environ 70 % après filtre d'indépendance (hyp.) ≈ 70 → 40 % achètent un Check (hyp.) ≈ 28 Checks en année 1 → 50 % "
-      "passent en Readiness (hyp.) ≈ 14 abonnés en fin d'année 1, cohérent avec les 15 du scénario central.\n")
-    w("**Valeur pour KPMG au-delà des abonnements** (hypothèse) : environ 40 missions par an de revue FEC ou d'assistance au "
-      "contrôle × 20 h gagnées × 250 € de taux = **environ 200 k€ de capacité libérée par an**, réaffectable à d'autres "
-      "missions. Non inclus dans le compte de résultat ci-dessus.\n")
+    w("**Proposed stop criteria**:")
+    w("- in the beta, less than 70% of findings judged relevant by the lawyer;")
+    w("- a review time above 20 min per qualified finding;")
+    w("- fewer than 2 pilot clients ready to pay.\n")
+    w("## 3. Market, built in both directions\n")
+    w("**Top-down** (named assumptions): 7,442 mid-sized companies (ETI) in France in 2023 (INSEE Focus no. 372), all "
+      "required to issue electronic invoices since 01/09/2026 → about 85% not audited by the KPMG network (assumption) "
+      "≈ 6,300 → about 30% reachable by the Indirect Tax team and its partners (assumption) ≈ 1,900 addressable "
+      "companies. Target for year 3: 150 subscribers, i.e. about 8% of the addressable companies.\n")
+    w("**Bottom-up** (named assumptions): more than 100 clients supported on e-invoicing by the team → about 70% after "
+      "the independence filter (assumption) ≈ 70 → 40% buy a Check (assumption) ≈ 28 Checks in year 1 → 50% move on "
+      "to Readiness (assumption) ≈ 14 subscribers at the end of year 1, consistent with the 15 of the central scenario.\n")
+    w("**Value for KPMG beyond subscriptions** (assumption): about 40 engagements per year of FEC review or audit "
+      "assistance × 20 h saved × €250 rate = **about €200k of capacity freed per year**, which can be reassigned to "
+      "other engagements. Not included in the profit and loss above.\n")
     (ROOT / "business" / "BUSINESS-CASE.md").write_text("\n".join(L) + "\n", encoding="utf-8")
-    print(f"valeur prudente {r['valeur_prudente']:.0f} €, prix {r['prix']} €, ratio {ratio_p:.2f} (haut {ratio_h:.2f})")
+    print(f"prudent value {r['valeur_prudente']:.0f} €, price {r['prix']} €, ratio {ratio_p:.2f} (high {ratio_h:.2f})")
     for sc in SCENARIOS:
         for minutes in (10, 20):
             b, ys = pnl(sc, minutes)
-            print(sc, minutes, "min", [f"{y['gm_pct']:.0%}" for y in ys], "cumul A3", round(ys[-1]["cum"]))
+            print(SCENARIO_EN[sc], minutes, "min", [f"{y['gm_pct']:.0%}" for y in ys], "cumulative Y3", round(ys[-1]["cum"]))
 
 
 if __name__ == "__main__":
