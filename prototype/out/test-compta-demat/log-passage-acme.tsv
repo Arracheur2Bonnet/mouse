@@ -1,0 +1,25 @@
+type	message	val1	val2
+I	mappé  #1  format   #2 	CODE_JRNAL	text
+I	mappé  #1  format   #2 	LIB_JRNAL	text
+I	mappé  #1  format   #2 	NUM_ECR	text
+I	mappé  #1  format   #2 	DATE_CPT	date
+I	mappé  #1  format   #2 	NUM_CPTE_GEN	text
+I	mappé  #1  format   #2 	LIB_CPTE_GEN	text
+I	mappé  #1  format   #2 	NUM_CPT_AUX	text
+I	mappé  #1  format   #2 	LIB_CPT_AUX	text
+I	mappé  #1  format   #2 	NUM_PIECE	text
+I	mappé  #1  format   #2 	DATE_PIECE	date
+I	mappé  #1  format   #2 	LIB_ECRITURE	text
+I	mappé  #1  format   #2 	MTN_DEBIT	numeric
+I	mappé  #1  format   #2 	MTN_CREDIT	numeric
+I	mappé  #1  format   #2 	CODE_LETTRAGE	text
+I	mappé  #1  format   #2 	DATE_LETTRAGE	date
+I	mappé  #1  format   #2 	VALID_DATE	date
+I	mappé  #1  format   #2 	IDEVISE	text
+I	mappé  #1  format   #2 	MTN_DEVISE	numeric
+I	[ #1 ]	mapping manuel du fichier	2026-11-29 14:20:22	
+I	[ #1 ]	Contrôle du fichier	2026-11-29 14:20:22	
+I	Nb lignes fichiers  #1  	 14619 	
+I	Cumul Débit  #1  	=105874537.03	
+I	Cumul Crédit  #1  	=105874537.03	
+I	[ #1 ]	Fin de Contrôle	2026-11-29 14:20:24	

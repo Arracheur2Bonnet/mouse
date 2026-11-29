@@ -1,0 +1,21 @@
+{
+ "markdown": "| Classifieur | Précision | Rappel | F1 | Catégorie exacte | Faux positifs | Faux négatifs |\n|---|---|---|---|---|---|---|\n| Mots-clés (moteur V0) | 77% | 37% | 50% | 78% | 10 | 57 |\n| LLM (Claude, zero-shot, sans étiquettes) | 100% | 100% | 100% | 100% | 0 | 0 |\n\nExemples d'erreurs — Mots-clés (moteur V0) : « Campanile Strasbourg 3 nuits M. Durand (commercial) » (vérité : logement); « Hôtel de ville – droits de voirie » (vérité : aucune); « Cadx clients – chocolats nov. » (vérité : cadeaux); « Bouteilles champagne – remerciements clients » (vérité : cadeaux); « Paniers garnis partenaires » (vérité : cadeaux); « hôtel de ville – droits de voirie » (vérité : aucune); « Hôtel de ville – droits de voirie » (vérité : aucune); « Coffret vin x48 clients VIP » (vérité : cadeaux)\n\nExemples d'erreurs — LLM (Claude, zero-shot, sans étiquettes) : ",
+ "Mots-clés (moteur V0)": {
+  "precision": 0.7674418604651163,
+  "recall": 0.36666666666666664,
+  "f1": 0.49624060150375937,
+  "exact": 0.7766666666666666,
+  "tp": 33,
+  "fp": 10,
+  "fn": 57
+ },
+ "LLM (Claude, zero-shot, sans étiquettes)": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "exact": 1.0,
+  "tp": 90,
+  "fp": 0,
+  "fn": 0
+ }
+}

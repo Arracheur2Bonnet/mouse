@@ -1,0 +1,21 @@
+type	message	val1	val2
+I	2	CODE_JRNAL	text
+I	2	LIB_JRNAL	text
+I	2	NUM_ECR	text
+I	2	DATE_CPT	date
+I	2	NUM_CPTE_GEN	text
+I	2	LIB_CPTE_GEN	text
+I	2	NUM_CPT_AUX	text
+I	2	LIB_CPT_AUX	text
+I	2	NUM_PIECE	text
+I	2	DATE_PIECE	date
+I	2	LIB_ECRITURE	text
+O	3		
+I	2	MTN_CREDIT	numeric
+I	2	CODE_LETTRAGE	text
+I	2	DATE_LETTRAGE	date
+I	2	VALID_DATE	date
+I	2	IDEVISE	text
+I	2	MTN_DEVISE	numeric
+S	4		
+I	5	2026-11-29 14:19:40	

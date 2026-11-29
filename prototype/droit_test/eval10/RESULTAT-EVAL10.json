@@ -1,0 +1,42 @@
+{
+ "amende_facture_hors_plateforme": {
+  "cas": 6,
+  "echecs": []
+ },
+ "amende_ereporting": {
+  "cas": 5,
+  "echecs": []
+ },
+ "periode_exigibilite_service": {
+  "cas": 5,
+  "echecs": []
+ },
+ "date_limite_imputation": {
+  "cas": 3,
+  "echecs": []
+ },
+ "cadeau_deductible": {
+  "cas": 4,
+  "echecs": []
+ },
+ "interet_retard": {
+  "cas": 5,
+  "echecs": []
+ },
+ "interet_retard_regularisation_controle": {
+  "cas": 3,
+  "echecs": []
+ },
+ "amende_autoliquidation": {
+  "cas": 4,
+  "echecs": []
+ },
+ "lic_exoneree": {
+  "cas": 4,
+  "echecs": []
+ },
+ "amende_fec_non_conforme": {
+  "cas": 5,
+  "echecs": []
+ }
+}

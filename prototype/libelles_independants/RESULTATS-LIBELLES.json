@@ -1,0 +1,21 @@
+{
+ "markdown": "| Classifieur | Précision | Rappel | F1 | Catégorie exacte | Faux positifs | Faux négatifs |\n|---|---|---|---|---|---|---|\n| Mots-clés (moteur V0) | 75% | 17% | 28% | 69% | 2 | 29 |\n| LLM (Claude, zero-shot, sans étiquettes) | 100% | 97% | 99% | 99% | 0 | 1 |\n\nExemples d'erreurs — Mots-clés (moteur V0) : « CONFORAMA LITERIE+CANAPE APPART STAGIAIRES CD45 » (vérité : logement); « ARVAL LLD BMW X1 FG-581-TR LOYER JANV » (vérité : vehicule_tourisme); « FNAC PRO COFFRETS CADX CLIENTS FIN D ANNEE X15 » (vérité : cadeaux); « DARTY TABLETTE GALAXY TAB LOT JEU CONCOURS SALON » (vérité : cadeaux); « CARROSSERIE DUPUIS REP PARE CHOC 308SW COMMERCIAL » (vérité : vehicule_tourisme); « MAROQUINERIE MALLETTES CUIR GRAV. CLIENTS PU145 » (vérité : cadeaux); « WASH CENTER LAVAGE C5 AIRCROSS DIRECTION » (vérité : vehicule_tourisme); « PANIER GARNI PRESTIGE OFFERT DIR AGENCE BNP 140E » (vérité : cadeaux)\n\nExemples d'erreurs — LLM (Claude, zero-shot, sans étiquettes) : « MERCEDES VITO MIXTO 6PL CAB APPRO ACHAT EQUIPE POSE » (vérité : vehicule_tourisme)",
+ "Mots-clés (moteur V0)": {
+  "precision": 0.75,
+  "recall": 0.17142857142857143,
+  "f1": 0.2790697674418604,
+  "exact": 0.69,
+  "tp": 6,
+  "fp": 2,
+  "fn": 29
+ },
+ "LLM (Claude, zero-shot, sans étiquettes)": {
+  "precision": 1.0,
+  "recall": 0.9714285714285714,
+  "f1": 0.9855072463768115,
+  "exact": 0.99,
+  "tp": 34,
+  "fp": 0,
+  "fn": 1
+ }
+}

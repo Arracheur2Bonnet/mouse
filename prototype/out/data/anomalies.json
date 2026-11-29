@@ -1,0 +1,450 @@
+{
+ "A01": {
+  "label": "Facture de vente (biens) absente de la CA3",
+  "keys": [
+   [
+    "collectee",
+    "2026-11"
+   ]
+  ],
+  "piece": "FV2600372",
+  "tva": 182962
+ },
+ "A02": {
+  "label": "Avoir émis non imputé sur la CA3 (TVA collectée surdéclarée)",
+  "keys": [
+   [
+    "collectee",
+    "2026-12"
+   ]
+  ],
+  "piece": "FV2601622",
+  "tva": -91565
+ },
+ "A03": {
+  "label": "Facture émise dans le flux, absente du FEC et de la CA3",
+  "keys": [
+   [
+    "collectee",
+    "2027-01"
+   ],
+   [
+    "invoice",
+    "FV2701711"
+   ]
+  ],
+  "piece": "FV2701711",
+  "tva": 430000
+ },
+ "A04": {
+  "label": "TVA déductible de février 2027 : CA3 supérieure de 182 000 € au FEC (déduction sans pièce)",
+  "keys": [
+   [
+    "deductible",
+    "2027-02"
+   ]
+  ],
+  "extra_deduction": 18200000
+ },
+ "A05": {
+  "label": "Avoir reçu dans le flux, non comptabilisé ni régularisé",
+  "keys": [
+   [
+    "deductible",
+    "2027-03"
+   ],
+   [
+    "invoice",
+    "FA2701148"
+   ]
+  ],
+  "piece": "FA2701148",
+  "tva": -188000
+ },
+ "A06": {
+  "label": "Facture reçue dans le flux sans écriture d'achat (déduction oubliée)",
+  "keys": [
+   [
+    "deductible",
+    "2027-04"
+   ],
+   [
+    "invoice",
+    "FA2701149"
+   ]
+  ],
+  "piece": "FA2701149",
+  "tva": 296022
+ },
+ "A07": {
+  "label": "Facture reçue dans le flux sans écriture d'achat (déduction oubliée)",
+  "keys": [
+   [
+    "deductible",
+    "2027-05"
+   ],
+   [
+    "invoice",
+    "FA2701150"
+   ]
+  ],
+  "piece": "FA2701150",
+  "tva": 269661
+ },
+ "A08": {
+  "label": "Écriture d'achat avec TVA déduite, fournisseur couvert, sans facture électronique",
+  "keys": [
+   [
+    "deductible",
+    "2026-10"
+   ],
+   [
+    "fec_piece",
+    "FA2601151"
+   ]
+  ],
+  "piece": "FA2601151",
+  "tva": 255000
+ },
+ "A09": {
+  "label": "Acquisitions intracommunautaires (2,1 M€ HT) non autoliquidées",
+  "keys": [
+   [
+    "aic",
+    "FA2601152"
+   ],
+   [
+    "aic",
+    "FA2601153"
+   ],
+   [
+    "aic",
+    "FA2701154"
+   ],
+   [
+    "aic",
+    "FA2701155"
+   ],
+   [
+    "aic",
+    "FA2701156"
+   ],
+   [
+    "deductible",
+    "2026-09"
+   ],
+   [
+    "deductible",
+    "2026-12"
+   ],
+   [
+    "deductible",
+    "2027-03"
+   ],
+   [
+    "deductible",
+    "2027-06"
+   ],
+   [
+    "deductible",
+    "2027-08"
+   ]
+  ],
+  "pieces": [
+   "FA2601152",
+   "FA2601153",
+   "FA2701154",
+   "FA2701155",
+   "FA2701156"
+  ],
+  "base": 210000000,
+  "tva": 42000000
+ },
+ "A10": {
+  "label": "40 écritures de TVA collectée de juin 2027 validées après le dépôt de la CA3, non régularisées",
+  "keys": [
+   [
+    "collectee",
+    "2027-06"
+   ],
+   [
+    "late",
+    "FV2700284"
+   ],
+   [
+    "late",
+    "FV2700530"
+   ],
+   [
+    "late",
+    "FV2700625"
+   ],
+   [
+    "late",
+    "FV2700466"
+   ],
+   [
+    "late",
+    "FV2700321"
+   ],
+   [
+    "late",
+    "FV2700459"
+   ],
+   [
+    "late",
+    "FV2700836"
+   ],
+   [
+    "late",
+    "FV2700236"
+   ],
+   [
+    "late",
+    "FV2700185"
+   ],
+   [
+    "late",
+    "FV2700791"
+   ],
+   [
+    "late",
+    "FV2700385"
+   ],
+   [
+    "late",
+    "FV2700149"
+   ],
+   [
+    "late",
+    "FV2700070"
+   ],
+   [
+    "late",
+    "FV2700437"
+   ],
+   [
+    "late",
+    "FV2700095"
+   ],
+   [
+    "late",
+    "FV2700977"
+   ],
+   [
+    "late",
+    "FV2700903"
+   ],
+   [
+    "late",
+    "FV2700349"
+   ],
+   [
+    "late",
+    "FV2700109"
+   ],
+   [
+    "late",
+    "FV2700479"
+   ],
+   [
+    "late",
+    "FV2700987"
+   ],
+   [
+    "late",
+    "FV2700181"
+   ],
+   [
+    "late",
+    "FV2701097"
+   ],
+   [
+    "late",
+    "FV2700950"
+   ],
+   [
+    "late",
+    "FV2700216"
+   ],
+   [
+    "late",
+    "FV2700744"
+   ],
+   [
+    "late",
+    "FV2701125"
+   ],
+   [
+    "late",
+    "FV2700252"
+   ],
+   [
+    "late",
+    "FV2701021"
+   ],
+   [
+    "late",
+    "FV2700318"
+   ],
+   [
+    "late",
+    "FV2701192"
+   ],
+   [
+    "late",
+    "FV2700408"
+   ],
+   [
+    "late",
+    "FV2700688"
+   ],
+   [
+    "late",
+    "FV2700909"
+   ],
+   [
+    "late",
+    "FV2700739"
+   ],
+   [
+    "late",
+    "FV2700332"
+   ],
+   [
+    "late",
+    "FV2700523"
+   ],
+   [
+    "late",
+    "FV2700675"
+   ],
+   [
+    "late",
+    "FV2700375"
+   ],
+   [
+    "late",
+    "FV2700778"
+   ]
+  ],
+  "pieces": [
+   "FV2700284",
+   "FV2700530",
+   "FV2700625",
+   "FV2700466",
+   "FV2700321",
+   "FV2700459",
+   "FV2700836",
+   "FV2700236",
+   "FV2700185",
+   "FV2700791",
+   "FV2700385",
+   "FV2700149",
+   "FV2700070",
+   "FV2700437",
+   "FV2700095",
+   "FV2700977",
+   "FV2700903",
+   "FV2700349",
+   "FV2700109",
+   "FV2700479",
+   "FV2700987",
+   "FV2700181",
+   "FV2701097",
+   "FV2700950",
+   "FV2700216",
+   "FV2700744",
+   "FV2701125",
+   "FV2700252",
+   "FV2701021",
+   "FV2700318",
+   "FV2701192",
+   "FV2700408",
+   "FV2700688",
+   "FV2700909",
+   "FV2700739",
+   "FV2700332",
+   "FV2700523",
+   "FV2700675",
+   "FV2700375",
+   "FV2700778"
+  ],
+  "tva": 15002636
+ },
+ "A11": {
+  "label": "Écriture d'achat de juillet 2027 validée après le dépôt de la CA3, TVA jamais déduite",
+  "keys": [
+   [
+    "deductible",
+    "2027-07"
+   ],
+   [
+    "late",
+    "FA2700699"
+   ]
+  ],
+  "piece": "FA2700699",
+  "tva": 251707
+ },
+ "A12": {
+  "label": "Livraisons intracommunautaires exonérées vers un numéro de TVA invalide au VIES",
+  "keys": [
+   [
+    "lic",
+    "FV2701712"
+   ],
+   [
+    "lic",
+    "FV2701713"
+   ],
+   [
+    "lic",
+    "FV2701714"
+   ]
+  ],
+  "pieces": [
+   "FV2701712",
+   "FV2701713",
+   "FV2701714"
+  ],
+  "base": 4386504
+ },
+ "A13": {
+  "label": "TVA déduite sur l'hébergement du personnel",
+  "keys": [
+   [
+    "libelle",
+    "FA2701157"
+   ]
+  ],
+  "piece": "FA2701157",
+  "tva": 84000
+ },
+ "A14": {
+  "label": "TVA déduite sur des cadeaux clients (seuil par bénéficiaire à vérifier)",
+  "keys": [
+   [
+    "libelle",
+    "FA2601158"
+   ]
+  ],
+  "piece": "FA2601158",
+  "tva": 125000
+ },
+ "A15": {
+  "label": "TVA déductible sur prestation de services déduite à la facture au lieu du paiement",
+  "keys": [
+   [
+    "deductible",
+    "2026-10"
+   ],
+   [
+    "deductible",
+    "2026-12"
+   ]
+  ],
+  "piece": "FA2601159",
+  "tva": 680000
+ }
+}

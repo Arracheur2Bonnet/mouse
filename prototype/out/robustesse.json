@@ -1,0 +1,2252 @@
+{
+ "rows": [
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 1,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 2,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 3,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 4,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 5,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 6,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 7,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 8,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 9,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 10,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 11,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 12,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 13,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 14,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 15,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 16,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 17,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 18,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 19,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "industrie",
+   "seed": 20,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 101,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 102,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9117647058823529,
+   "f1": 0.9538461538461539,
+   "fp": 3,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 103,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 104,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Mouse",
+   "recall": 1.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "fp": 0,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)",
+   "recall": 1.0,
+   "precision": 0.16756756756756758,
+   "f1": 0.28703703703703703,
+   "fp": 154,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Revue classique (FEC ↔ CA3, sans flux)",
+   "recall": 0.5333333333333333,
+   "precision": 1.0,
+   "f1": 0.6956521739130436,
+   "fp": 0,
+   "missed": [
+    "A03",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A15"
+   ]
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Ablation : sans exigibilité",
+   "recall": 1.0,
+   "precision": 0.7560975609756098,
+   "f1": 0.8611111111111112,
+   "fp": 10,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Ablation : sans filtre de couverture",
+   "recall": 1.0,
+   "precision": 0.1791907514450867,
+   "f1": 0.30392156862745096,
+   "fp": 142,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Ablation : sans régularisations",
+   "recall": 1.0,
+   "precision": 0.8857142857142857,
+   "f1": 0.9393939393939393,
+   "fp": 4,
+   "missed": []
+  },
+  {
+   "profile": "services",
+   "seed": 105,
+   "mode": "Ablation : sans choix de déduction",
+   "recall": 1.0,
+   "precision": 0.9393939393939394,
+   "f1": 0.96875,
+   "fp": 2,
+   "missed": []
+  }
+ ],
+ "summary": {
+  "industrie | Mouse": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    1.0,
+    0.0
+   ],
+   "f1": [
+    1.0,
+    0.0
+   ],
+   "fp": [
+    0,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "industrie | Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.16756756756756758,
+    0.0
+   ],
+   "f1": [
+    0.28703703703703703,
+    0.0
+   ],
+   "fp": [
+    154,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "industrie | Revue classique (FEC ↔ CA3, sans flux)": {
+   "n": 20,
+   "recall": [
+    0.5333333333333333,
+    0.0
+   ],
+   "precision": [
+    1.0,
+    0.0
+   ],
+   "f1": [
+    0.6956521739130436,
+    0.0
+   ],
+   "fp": [
+    0,
+    0.0
+   ],
+   "missed_counts": {
+    "A03": 20,
+    "A05": 20,
+    "A06": 20,
+    "A07": 20,
+    "A08": 20,
+    "A09": 20,
+    "A15": 20
+   }
+  },
+  "industrie | Ablation : sans exigibilité": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.7560975609756098,
+    0.0
+   ],
+   "f1": [
+    0.8611111111111112,
+    0.0
+   ],
+   "fp": [
+    10,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "industrie | Ablation : sans filtre de couverture": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.1791907514450867,
+    0.0
+   ],
+   "f1": [
+    0.30392156862745096,
+    0.0
+   ],
+   "fp": [
+    142,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "industrie | Ablation : sans régularisations": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.8857142857142857,
+    0.0
+   ],
+   "f1": [
+    0.9393939393939393,
+    0.0
+   ],
+   "fp": [
+    4,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "industrie | Ablation : sans choix de déduction": {
+   "n": 20,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.9297237076648842,
+    0.013178304475902581
+   ],
+   "f1": [
+    0.9635336538461539,
+    0.007108681549020483
+   ],
+   "fp": [
+    2.35,
+    0.47696960070847283
+   ],
+   "missed_counts": {}
+  },
+  "services | Mouse": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    1.0,
+    0.0
+   ],
+   "f1": [
+    1.0,
+    0.0
+   ],
+   "fp": [
+    0,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "services | Naïf (sans exigibilité, sans couverture, sans régularisations, sans choix de déduction)": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.16756756756756758,
+    0.0
+   ],
+   "f1": [
+    0.28703703703703703,
+    0.0
+   ],
+   "fp": [
+    154,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "services | Revue classique (FEC ↔ CA3, sans flux)": {
+   "n": 5,
+   "recall": [
+    0.5333333333333333,
+    0.0
+   ],
+   "precision": [
+    1.0,
+    0.0
+   ],
+   "f1": [
+    0.6956521739130436,
+    0.0
+   ],
+   "fp": [
+    0,
+    0.0
+   ],
+   "missed_counts": {
+    "A03": 5,
+    "A05": 5,
+    "A06": 5,
+    "A07": 5,
+    "A08": 5,
+    "A09": 5,
+    "A15": 5
+   }
+  },
+  "services | Ablation : sans exigibilité": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.7560975609756098,
+    0.0
+   ],
+   "f1": [
+    0.8611111111111112,
+    0.0
+   ],
+   "fp": [
+    10,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "services | Ablation : sans filtre de couverture": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.1791907514450867,
+    0.0
+   ],
+   "f1": [
+    0.30392156862745096,
+    0.0
+   ],
+   "fp": [
+    142,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "services | Ablation : sans régularisations": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.8857142857142857,
+    0.0
+   ],
+   "f1": [
+    0.9393939393939393,
+    0.0
+   ],
+   "fp": [
+    4,
+    0.0
+   ],
+   "missed_counts": {}
+  },
+  "services | Ablation : sans choix de déduction": {
+   "n": 5,
+   "recall": [
+    1.0,
+    0.0
+   ],
+   "precision": [
+    0.9338680926916222,
+    0.01105169340463461
+   ],
+   "f1": [
+    0.9657692307692308,
+    0.00596153846153844
+   ],
+   "fp": [
+    2.2,
+    0.4
+   ],
+   "missed_counts": {}
+  }
+ }
+}

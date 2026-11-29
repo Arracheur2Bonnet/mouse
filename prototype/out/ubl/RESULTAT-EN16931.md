@@ -1,0 +1,4 @@
+- Schematron officiel EN 16931 (UBL), fichier `EN16931-UBL-validation.xslt` : **2609 documents sans erreur fatale sur 2609**.
+- Erreurs fatales par règle : aucune.
+- Avertissements par règle : aucun.
+- Historique : un premier passage donnait 0 document conforme sur 200 (règles BR-08 et BR-10 : adresses postales ; BR-S-02 : numéro de TVA du vendeur). Le générateur UBL a été complété (adresses, numéro de TVA calculé à partir du SIREN), puis la validation relancée sur tout le flux.
