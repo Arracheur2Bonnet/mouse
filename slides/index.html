@@ -615,7 +615,10 @@ em{color:var(--mid)}
 #s1 .tag{margin-top:46px;font-size:56px}
 
 /* demo video slot */
-#demo .vframe{left:120px;top:280px;width:1400px;height:640px;background:var(--ice);border:4px solid var(--navy);box-shadow:14px 14px 0 var(--pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#demo .vframe{left:120px;top:236px;width:1296px;height:737px;background:var(--ice);border:4px solid var(--navy);box-shadow:14px 14px 0 var(--pale);overflow:hidden}
+#demo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#demo .vover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(251,252,254,.55);transition:opacity .4s}
+#demo .vover.off{opacity:0;pointer-events:none}
 #demo .play{width:150px;height:150px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
 #demo .play i{display:block;width:0;height:0;border-left:52px solid var(--white);border-top:32px solid transparent;border-bottom:32px solid transparent;margin-left:12px}
 #demo .vlab{font-size:44px;font-weight:800;color:var(--navy)}
@@ -694,11 +697,10 @@ em{color:var(--mid)}
   <p class="abs kicker kick-top" data-a="fade">Demo: Acme, a fictitious company in real file formats</p>
   <h2 class="abs h-l ttl" data-split>Mouse on Acme, <em>in two minutes</em></h2>
   <div class="abs vframe" data-a="rise" style="--d:300">
-    <div class="play"><i></i></div>
-    <p class="vlab">Demo video · 2:00</p>
-    <p class="vsub">Mirror VAT return · client and lawyer views · findings · law to test · the prototype running</p>
+    <video id="dv" src="../video/Mouse-demo.mp4" poster="../video/poster.jpg" preload="auto" playsinline></video>
+    <div class="vover" id="dvo"><div class="play"><i></i></div><p class="vlab">Demo video · 2:00</p></div>
   </div>
-  <div class="abs det" style="left:1560px;top:700px;transform:scaleX(-1)"><canvas class="px" data-px="detective" data-anim="point" style="width:170px"></canvas></div>
+  <div class="abs det" style="left:1470px;top:700px;transform:scaleX(-1)"><canvas class="px" data-px="detective" data-anim="point" style="width:170px"></canvas></div>
 </section>
 
 <!-- ═══════════════ 8 · RESULTS ═══════════════ -->
@@ -977,6 +979,24 @@ em{color:var(--mid)}
 <div id="cursor" class="idle"></div>
 <div id="hint">← → · space · F full screen · N speaker notes</div>
 <div id="notes"><div class="hd"><span>Slide <b class="sn"></b></span><span>Target <b class="tm"></b></span><span>Elapsed <b class="el">0:00</b></span><span>N to hide</span></div><div class="nt"></div></div>
+
+<script>
+(() => {
+  const v = document.getElementById('dv'), over = document.getElementById('dvo'), slide = document.getElementById('demo');
+  if (!v) return;
+  const onDemo = () => slide.classList.contains('is-active');
+  const play = () => { v.currentTime = 0; v.play(); over.classList.add('off'); };
+  const consume = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  addEventListener('keydown', e => {
+    if (!onDemo()) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key) && v.paused && !v.ended) { consume(e); play(); }
+    else if (e.key === 'v' || e.key === 'V') { consume(e); v.paused ? v.play() : v.pause(); }
+  }, true);
+  slide.addEventListener('click', e => { if (v.paused && !v.ended) { e.stopPropagation(); play(); } }, true);
+  new MutationObserver(() => { if (!onDemo()) { v.pause(); v.currentTime = 0; over.classList.remove('off'); } })
+    .observe(slide, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
 
 <script>
 (() => {

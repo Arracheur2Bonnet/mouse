@@ -52,6 +52,8 @@ Optional:
 
 | Path | Content |
 |---|---|
+| [`app/index.html`](app/index.html) | Clickable interface prototype of Mouse in KPMG Digital Gateway (client view and KPMG lawyer view). Open it in a browser; its figures come from the engine (`app/export_data.py`) |
+| [`video/Mouse-demo.mp4`](video/Mouse-demo.mp4) | The 2-minute demo: a silent recording of the interface prototype, narrated live |
 | [`video/VIDEO-SCRIPT.md`](video/VIDEO-SCRIPT.md) | Script of the 2-minute demo video, scene by scene, with the voice-over |
 | [`slides/PITCH.md`](slides/PITCH.md) | The 5-minute pitch script (who says what, slide by slide) and answers to likely questions |
 | [`MOUSE-project.md`](MOUSE-project.md) | The full project: problem, solution, data, architecture, evaluation, business, ethics, roadmap |

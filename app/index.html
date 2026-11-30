@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse · KPMG Digital Gateway</title>
+<!--
+  Interface prototype of Mouse, a KPMG Digital Gateway module. Static page, no server.
+  Every figure comes from app/data.js, exported from the real engine results (python app/export_data.py).
+  The screens and the workflow (statuses, signatures, audit file) are scripted; nothing is sent anywhere.
+-->
+<link rel="stylesheet" href="../slides/fonts.css">
+<style>
+:root{--navy:#00338D;--cobalt:#005EB8;--mid:#0091DA;--sky:#00A3E0;--pale:#BFE6F7;--ice:#EAF6FC;--bg:#F5F8FC;--white:#fff;--ink:#0B1A3A;--mute:#5B6680;--line:#DCE4EF;
+  --pink:#E8458B;--pinkbg:#FDEAF2;--green:#1E8E5A;--greenbg:#E6F5EE;--amber:#B26B00;--amberbg:#FFF4E0;
+  --f:'Archivo',Arial,sans-serif;--mono:'JetBrains Mono',Consolas,monospace;--pix:'Silkscreen','Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);color:var(--ink);background:var(--bg);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* chrome */
+#top{position:fixed;left:0;right:0;top:0;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:18px;z-index:10}
+#top .dg{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--navy);font-size:17px;letter-spacing:-.01em}
+#top .dg i{height:28px;padding:0 8px;background:var(--navy);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:800;border-radius:4px}
+#top .sep{width:1px;height:26px;background:var(--line)}
+#top .mod{font-weight:700;color:var(--mid)}
+#top .sp{flex:1}
+#persona{display:flex;background:var(--ice);border:1px solid var(--pale);border-radius:8px;padding:3px}
+#persona button{border:0;background:transparent;padding:7px 14px;border-radius:6px;font-weight:700;color:var(--mute);font-size:14px}
+#persona button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,51,141,.15)}
+#top .user{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+#top .user b{width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px}
+#proto{position:fixed;left:0;right:0;top:56px;height:30px;background:var(--amberbg);color:var(--amber);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;z-index:9;border-bottom:1px solid #F5DDB0}
+#side{position:fixed;left:0;top:86px;bottom:0;width:248px;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+#side .brand{display:flex;align-items:center;gap:12px;padding:4px 10px 18px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#side .brand canvas{width:40px;image-rendering:pixelated}
+#side .brand b{font-family:var(--pix);font-weight:400;font-size:20px;color:var(--navy);display:block}
+#side .brand span{font-size:12px;color:var(--mute)}
+#side .nl{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.08em;text-transform:uppercase;padding:12px 12px 6px}
+#side a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;font-weight:600;color:#33415C}
+#side a:hover{background:var(--bg)}
+#side a.on{background:var(--ice);color:var(--navy)}
+#side a .ic{width:18px;height:18px;border:2px solid currentColor;border-radius:4px;flex:none;opacity:.7}
+#side a .ct{margin-left:auto;background:var(--pink);color:#fff;border-radius:10px;font-size:11px;padding:2px 7px}
+#side .foot{margin-top:auto;font-size:12px;color:var(--mute);padding:10px}
+#side .foot a{display:inline;padding:0;color:var(--mid);font-weight:600}
+#main{margin-left:248px;padding:112px 36px 60px;max-width:1400px}
+
+/* building blocks */
+h1{font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.sub{color:var(--mute);margin-top:4px}
+.hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--ice);color:var(--navy);border:1px solid var(--pale)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.6fr 1fr}.g1{grid-template-columns:1fr}
+.kpi .l{font-size:13px;color:var(--mute);font-weight:600}
+.kpi .v{font-size:34px;font-weight:800;color:var(--navy);margin-top:6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--mute);margin-top:4px}
+.ct{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.cs{font-size:13px;color:var(--mute);margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-align:left;color:var(--mute);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+td{padding:12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--bg)}
+.amt{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap}
+.pos,.neg{color:var(--navy)}
+.st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;display:inline-block}
+.st.open{background:var(--pinkbg);color:var(--pink)}.st.sent{background:var(--amberbg);color:var(--amber)}
+.st.qualified{background:var(--ice);color:var(--navy)}.st.fixed{background:var(--greenbg);color:var(--green)}
+.btn{border:0;border-radius:8px;padding:11px 18px;font-weight:700;font-size:14px;background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--pale)}
+.btn.ok{background:var(--green)}
+.btn:disabled{opacity:.4;cursor:default}
+.back{font-size:14px;color:var(--mid);font-weight:600;display:inline-block;margin-bottom:12px}
+.mono{font-family:var(--mono);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.5}
+.ok-line{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--green);margin-top:10px}
+.ok-line::before{content:"✓";width:18px;height:18px;border-radius:50%;background:var(--greenbg);display:grid;place-items:center;font-size:11px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mute)}
+.filters button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* chart */
+.chart{position:relative;height:260px;margin-top:8px}
+.chart .zero{position:absolute;left:0;right:0;top:150px;border-top:2px solid var(--navy)}
+.chart .c{position:absolute;top:0;height:260px;display:flex;flex-direction:column;align-items:center}
+.chart .b{position:absolute;left:50%;width:58%;transform:translateX(-50%);border-radius:3px;background:var(--pale);cursor:pointer;transition:filter .15s}
+.chart .b:hover{filter:brightness(.9)}
+.chart .b.hot{background:var(--pink)}
+.chart .m{position:absolute;bottom:0;font-size:12px;color:var(--mute)}
+.chart .m.hot{color:var(--pink);font-weight:800}
+.chart .lab{position:absolute;font-size:14px;font-weight:800;color:var(--pink);white-space:nowrap}
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--mute)}
+.tabs button.on{background:var(--ice);color:var(--navy);border-color:var(--pale)}
+
+/* detail */
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.timeline{display:flex;gap:0;margin-top:18px}
+.timeline div{flex:1;position:relative;padding-top:22px;font-size:12px;font-weight:700;color:var(--mute);text-align:center}
+.timeline div::before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:var(--line)}
+.timeline div::after{content:"";position:absolute;top:0;left:50%;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--line);transform:translateX(-50%)}
+.timeline div.done{color:var(--navy)}
+.timeline div.done::before{background:var(--sky)}.timeline div.done::after{border-color:var(--sky);background:var(--sky)}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:12px 18px;font-size:14px}
+.kv span{color:var(--mute);font-weight:600}
+select,textarea{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;color:var(--ink);background:#fff}
+textarea{height:80px;resize:vertical}
+.priv{font-size:12px;color:var(--mute);margin-top:10px;display:flex;gap:8px;align-items:center}
+.priv::before{content:"🔒"}
+
+/* kanban */
+.kan{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.col{background:#EEF3F9;border-radius:12px;padding:12px;min-height:200px}
+.col h4{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px;display:flex;justify-content:space-between}
+.kc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;font-size:13px}
+.kc b{display:block;margin-bottom:4px}
+.kc .amt{text-align:left}
+
+/* code and steps */
+pre.code{background:#F4F8FC;border:1px solid var(--line);border-radius:10px;padding:16px;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--cobalt);overflow:auto;white-space:pre}
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.steps div{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.steps div i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.steps div.done{color:var(--ink)}
+.steps div.done i{background:var(--green);border-color:var(--green)}
+.sig{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.alert{display:flex;align-items:center;gap:16px;background:var(--ice);border:1px solid var(--pale);border-left:5px solid var(--sky);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+.alert .t{flex:1}
+.alert b{color:var(--navy)}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;padding:14px 18px;border-radius:10px;font-weight:600;box-shadow:0 8px 24px rgba(0,51,141,.25);opacity:0;transform:translateY(10px);transition:all .3s;z-index:20}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header id="top">
+  <span class="dg"><i>KPMG</i>Digital Gateway</span><span class="sep"></span><span class="mod">Mouse · VAT</span>
+  <span class="sp"></span>
+  <div id="persona"><button data-p="client">Client view</button><button data-p="lawyer">KPMG lawyer view</button></div>
+  <span class="user" id="user"></span>
+</header>
+<div id="proto">Interface prototype · every figure is computed by the Mouse prototype on fictitious data (Acme Industrie SAS) · screens and workflow are scripted</div>
+<nav id="side"></nav>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const D = window.MOUSE_DATA, F = D.findings;
+const $ = s => document.querySelector(s);
+const eur = (v, sign) => (sign && v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0 }) + ' €';
+const MONTH = p => new Date(p + '-01T00:00:00').toLocaleString('en-US', { month: 'short', year: 'numeric' });
+const STATUS = { open: 'New', sent: 'With your KPMG lawyer', qualified: 'Qualified by the lawyer', fixed: 'Fixed' };
+const STATUS_L = { open: 'To review', sent: 'To review', qualified: 'Qualified', fixed: 'Fixed' };
+
+/* state: persona and gap statuses (kept in this browser only; "Reset demo" restores them) */
+const store = { get(k, d) { try { const v = localStorage.getItem('mouse-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('mouse-' + k, JSON.stringify(v)); } catch (e) {} } };
+function initialStatus(f) { return f.period <= '2026-11' ? 'fixed' : f.period <= '2027-01' ? 'qualified' : f.period === '2027-03' ? 'sent' : 'open'; }
+let S = store.get('status', null) || Object.fromEntries(F.map(f => [f.id, initialStatus(f)]));
+let Q = store.get('qual', {});
+let persona = store.get('persona', 'client');
+let lib = store.get('lib', { opened: false, s1: false, s2: false, deployed: false });
+const save = () => { store.set('status', S); store.set('qual', Q); store.set('persona', persona); store.set('lib', lib); };
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* pixel logo of the module (same drawing as the deck) */
+function logo(cv) {
+  const m = ['.XXXX........XXXX.', 'XXXXXX......XXXXXX', 'XXppXX......XXppXX', 'XXppXXXXXXXXXXppXX', '.XXXXXXXXXXXXXXXX.', '.XXXXXXXXXXXXXXXX.', '.XXXXXXXXXXXXXXXX.',
+             '.XXXWEXXXXXXWEXXX.', '.XXXEEXXXXXXEEXXX.', '.XXpXXXXXXXXXXpXX.', '..XXXXXXNNXXXXXX..', '...XXXXXXXXXXXX...', '.....XXXXXXXX.....'];
+  const band = ['#00A3E0', '#0091DA', '#005EB8', '#00338D'];
+  cv.width = 18; cv.height = 13; const c = cv.getContext('2d');
+  m.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return;
+    c.fillStyle = ch === 'X' ? band[Math.min(3, Math.floor(y / 13 * 4))] : ch === 'E' ? '#0B1A3A' : ch === 'W' ? '#FBFCFE' : ch === 'N' ? '#E8458B' : '#F4A6C0'; c.fillRect(x, y, 1, 1); }));
+}
+
+/* navigation */
+const NAV = {
+  client: [['Acme Industrie SAS'], ['#/overview', 'Overview'], ['#/data', 'Data sources'], ['#/gaps', 'Gaps', () => F.filter(f => S[f.id] === 'open').length], ['#/plan', 'Action plan'], ['#/dossier', 'Audit file']],
+  lawyer: [['KPMG Avocats'], ['#/review', 'Review queue', () => F.filter(f => S[f.id] === 'sent').length], ['#/clients', 'Clients'], ['#/library', 'VAT test library'], ['#/dossier', 'Audit file']],
+};
+function side() {
+  const cur = location.hash || '#/';
+  $('#side').innerHTML = `<div class="brand"><canvas id="lg"></canvas><div><b>MOUSE</b><span>Audit-ready by design</span></div></div>` +
+    NAV[persona].map(n => n.length === 1 ? `<div class="nl">${n[0]}</div>` :
+      `<a href="${n[0]}" class="${cur.startsWith(n[0]) ? 'on' : ''}"><span class="ic"></span>${n[1]}${n[2] && n[2]() ? `<span class="ct">${n[2]()}</span>` : ''}</a>`).join('') +
+    `<div class="foot">Rules version <b class="mono">${D.rules}</b><br><a href="#" id="reset">Reset demo</a></div>`;
+  logo($('#lg'));
+  $('#reset').onclick = e => { e.preventDefault(); S = Object.fromEntries(F.map(f => [f.id, initialStatus(f)])); Q = {}; lib = { opened: false, s1: false, s2: false, deployed: false }; save(); route(); toast('Demo reset'); };
+  document.querySelectorAll('#persona button').forEach(b => b.classList.toggle('on', b.dataset.p === persona));
+  $('#user').innerHTML = persona === 'client' ? '<span>Acme · Finance team</span><b>AC</b>' : '<span>KPMG Avocats · Indirect Tax</span><b>KA</b>';
+}
+document.querySelectorAll('#persona button').forEach(b => b.onclick = () => {
+  persona = b.dataset.p; save(); location.hash = persona === 'client' ? '#/overview' : '#/review';
+});
+
+/* pages */
+const P = {};
+const head = (title, sub, right = '') => `<div class="hd"><div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</div><div>${right}</div></div>`;
+const companyChips = () => `<div class="chips"><span class="chip">Fictitious company</span><span class="chip">FY ${D.company.fy}</span><span class="chip">SIREN ${D.company.siren}</span><span class="chip">Rules ${D.rules}</span></div>`;
+const st = id => `<span class="st ${S[id]}">${persona === 'client' ? STATUS[S[id]] : STATUS_L[S[id]]}</span>`;
+const row = f => `<tr class="click" data-go="${persona === 'client' ? '#/gap/' : '#/review/'}${f.id}"><td>${MONTH(f.period)}</td><td>${persona === 'client' ? f.client_label : `<b class="mono">${f.test}</b> · ${f.check}`}</td><td class="amt ${f.gap > 0 ? 'pos' : 'neg'}">${eur(f.gap, 1)}</td><td>${st(f.id)}</td></tr>`;
+const tableOf = list => `<table><tr><th>Period</th><th>${persona === 'client' ? 'Gap' : 'Check'}</th><th style="text-align:right">Amount</th><th>Status</th></tr>${list.map(row).join('')}</table>`;
+
+P.overview = () => {
+  const open = F.filter(f => S[f.id] === 'open').length, sent = F.filter(f => S[f.id] === 'sent').length, fixed = F.filter(f => S[f.id] === 'fixed').length;
+  return head(D.company.name, 'Your VAT data, checked every month against the mirror return rebuilt from your e-invoices.') + companyChips() + `
+  <div class="grid g4" style="margin-top:20px">
+    <div class="card kpi"><p class="l">Months checked</p><p class="v">12</p><p class="n">Sept 2026 – Aug 2027</p></div>
+    <div class="card kpi"><p class="l">Checks run each month</p><p class="v">11</p><p class="n">from the KPMG VAT test library</p></div>
+    <div class="card kpi"><p class="l">Gaps found</p><p class="v">${F.length}</p><p class="n">${open} new · ${sent} with your lawyer · ${fixed} fixed</p></div>
+    <div class="card kpi"><p class="l">Files read</p><p class="v">${(D.volumes.einvoices + D.volumes.fec_lines).toLocaleString('en-US')}</p><p class="n">e-invoices and accounting lines</p></div>
+  </div>
+  <div class="grid g1" style="margin-top:16px">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><p class="ct">Filed return minus mirror return, per month</p><p class="cs">Click a bar to open the gap.</p></div>
+      <div class="tabs"><button data-ser="T02" class="on">Deductible VAT</button><button data-ser="T01">Output VAT</button></div></div><div class="chart" id="chart"></div></div>
+    <div class="card"><p class="ct">Largest gaps</p><p class="cs">Data gaps only. Your KPMG lawyer gives the legal qualification.</p>${tableOf([...F].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap)).slice(0, 5))}</div>
+  </div>`;
+};
+function chart(ser) {
+  const months = Object.keys(D.coverage).sort(), vals = months.map(m => (F.find(f => f.test === ser && f.period === m) || { gap: 0 }));
+  const max = Math.max(...vals.map(v => Math.abs(v.gap)), 1), W = $('#chart').clientWidth / months.length, sc = 130 / max;
+  $('#chart').innerHTML = '<div class="zero"></div>' + months.map((m, i) => {
+    const v = vals[i], h = Math.max(2, Math.abs(v.gap) * sc), hot = v.gap === max && v.gap > 0;
+    return `<div class="c" style="left:${i * W}px;width:${W}px">${v.id ? `<div class="b${hot ? ' hot' : ''}" data-go="${persona === 'client' ? '#/gap/' : '#/review/'}${v.id}" title="${eur(v.gap, 1)}" style="${v.gap > 0 ? `top:${150 - h}px` : 'top:150px'};height:${h}px"></div>` : ''}
+      ${hot ? `<span class="lab" style="top:${150 - h - 20}px">${eur(v.gap, 1)}</span>` : ''}<span class="m${hot ? ' hot' : ''}">${MONTH(m).slice(0, 3)}</span></div>`;
+  }).join('');
+}
+
+P.data = () => head('Data sources', 'What Mouse reads for Acme. The same data the administration receives or can request.') + `
+  <div class="grid g3">
+    <div class="card kpi"><p class="l">E-invoices · approved platform</p><p class="v">${D.volumes.einvoices.toLocaleString('en-US')}</p><p class="n">UBL 2.1 documents, issued and received</p><p class="ok-line">Valid against UBL 2.1 and EN 16931</p></div>
+    <div class="card kpi"><p class="l">Accounting file (FEC)</p><p class="v">${D.volumes.fec_lines.toLocaleString('en-US')}</p><p class="n">accounting lines, financial year 2026–2027</p><p class="ok-line">DGFiP tester: structure appears compliant</p></div>
+    <div class="card kpi"><p class="l">VAT returns (CA3)</p><p class="v">${D.volumes.returns}</p><p class="n">monthly returns, with later corrections</p><p class="ok-line">All periods present</p></div>
+    <div class="card kpi"><p class="l">E-reporting · payments</p><p class="v">${D.volumes.payments}</p><p class="n">payment dates, used for VAT on services</p></div>
+    <div class="card kpi"><p class="l">E-reporting · EU trade</p><p class="v">${D.volumes.international}</p><p class="n">purchases and sales with other EU countries</p></div>
+    <div class="card kpi"><p class="l">Supplier directory</p><p class="v">${D.volumes.suppliers}</p><p class="n">suppliers, and whether they already e-invoice</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><p class="ct">Deductible VAT still outside e-invoicing, per month</p><p class="cs">SMEs can stay on paper until 1 September 2027. Mouse takes their purchases from the FEC, so they do not raise false alarms.</p>
+  <table><tr>${Object.keys(D.coverage).sort().map(m => `<th style="text-align:right">${MONTH(m).slice(0, 3)}</th>`).join('')}</tr><tr>${Object.keys(D.coverage).sort().map(m => `<td class="amt">${Math.round(D.coverage[m] / 1000)}k €</td>`).join('')}</tr></table></div>`;
+
+let gapFilter = 'all';
+P.gaps = () => {
+  const tests = [...new Set(F.map(f => f.test))].sort();
+  const list = F.filter(f => gapFilter === 'all' || f.test === gapFilter);
+  return head('Gaps', `${F.length} data gaps found by the monthly checks. Open one to see the figures and documents behind it.`) +
+    `<div class="filters"><button data-f="all" class="${gapFilter === 'all' ? 'on' : ''}">All</button>${tests.map(t => `<button data-f="${t}" class="${gapFilter === t ? 'on' : ''}">${F.find(f => f.test === t).client_label.split(':')[0]}</button>`).join('')}</div>
+    <div class="card">${tableOf(list)}</div>`;
+};
+
+const timeline = id => { const order = ['open', 'sent', 'qualified', 'fixed'], k = order.indexOf(S[id]);
+  return `<div class="timeline">${['Found by Mouse', 'Sent to the lawyer', 'Qualified', 'Fixed'].map((l, i) => `<div class="${i <= k ? 'done' : ''}">${l}</div>`).join('')}</div>`; };
+const valuesTable = f => f.values ? `<table style="margin-top:6px">${Object.entries(f.values).map(([k, v]) => `<tr><td>${k}</td><td class="amt">${eur(v)}</td></tr>`).join('')}</table>` : '';
+const docsTable = f => f.docs && f.docs.length ? `<table style="margin-top:6px"><tr><th>Document</th><th>Entry</th><th>What Mouse sees</th></tr>${f.docs.slice(0, 6).map(d => `<tr><td class="mono">${d.doc}</td><td class="mono">${d.entry || '—'}</td><td>${d.what || ''}</td></tr>`).join('')}</table>${f.docs.length > 6 ? `<p class="note">and ${f.docs.length - 6} more documents</p>` : ''}` :
+  `<p class="note">No e-invoice and no accounting entry supports this amount on the filed return.</p>`;
+
+P.gap = id => { const f = F.find(x => x.id === id); if (!f) return P.gaps();
+  return `<a class="back" href="#/gaps">← All gaps</a>` + head(f.client_label, `${MONTH(f.period)} · check ${f.test}`) + `
+  <div class="grid g2"><div class="card"><p class="l" style="color:var(--mute);font-weight:600;font-size:13px">Gap</p><p class="big" style="color:var(--navy)">${eur(f.gap, 1)}</p>
+    ${valuesTable(f)}${timeline(id)}
+    <div style="margin-top:20px;display:flex;gap:10px;align-items:center">${S[id] === 'open' ? `<button class="btn" id="send">Send to my KPMG lawyer</button>` : st(id)}
+    ${S[id] === 'qualified' ? `<button class="btn ok" id="fix">Mark as fixed</button>` : ''}</div>
+    <p class="note">Mouse shows data gaps only. It never says “compliant” or “low risk”. The legal qualification comes from your KPMG lawyer.</p></div>
+    <div class="card"><p class="ct">Documents behind this gap</p>${docsTable(f)}</div></div>`; };
+
+P.review = () => { const list = F.filter(f => S[f.id] === 'sent').concat(F.filter(f => S[f.id] === 'open'));
+  return head('Review queue', 'Gaps sent by clients first, then new gaps. Each one gets a qualification signed by a KPMG lawyer.') +
+    `<div class="card">${tableOf(list.length ? list : F)}</div>`; };
+
+const QUALS = ['Tax due: repay with late-payment interest', 'Deduction without invoice: repay with late-payment interest', 'Timing difference: late-payment interest only',
+  'Omitted deduction: recover on a later return (CGI annex II art. 208)', 'Reverse charge missing: fine of 5 % (CGI art. 1788 A-4)', 'Exemption not justified: VAT due on the supply', 'Not a gap: document and close'];
+const defaultQual = f => f.test === 'T02' && f.gap > 0 && !(f.docs || []).length ? QUALS[1] : f.test === 'T05' ? QUALS[4] : f.test === 'T07' ? QUALS[5] : f.gap < 0 && (f.test === 'T02' || f.test === 'T03') ? QUALS[3] : f.test === 'T06' ? QUALS[2] : QUALS[0];
+P.reviewItem = id => { const f = F.find(x => x.id === id); if (!f) return P.review();
+  const y27 = f.period >= '2027-01';
+  return `<a class="back" href="#/review">← Review queue</a>` + head(`${f.test} · ${f.check}`, `Acme Industrie SAS · ${MONTH(f.period)}`, st(id)) + `
+  <div class="grid g2"><div class="card"><div class="kv">
+    <span>Gap</span><b class="${f.gap > 0 ? 'pos' : 'neg'}" style="font-size:20px">${eur(f.gap, 1)}</b>
+    <span>Rule</span><span style="color:var(--ink);font-weight:400"><b class="mono">${f.test}</b> · version <span class="mono">${f.rules}</span> · signed lawyer + data analyst</span>
+    <span>Legal basis</span><span style="color:var(--ink);font-weight:400">${f.basis}${y27 ? '<br><span class="note" style="margin:0">Period from 1 Jan 2027: cited in the CIBS numbering (official concordance table).</span>' : ''}</span>
+    <span>Figures</span><div>${valuesTable(f) || '—'}</div>
+  </div><p class="ct" style="margin-top:18px">Documents</p>${docsTable(f)}
+  ${f.anomaly ? `<p class="note">Test data: this gap matches injected anomaly <span class="mono">${f.anomaly}</span> (${f.anomaly_label}).</p>` : ''}</div>
+  <div class="card"><p class="ct">Qualification</p><p class="cs">Your opinion is a privileged legal opinion. The client sees the status, not the reasoning.</p>
+    <select id="qsel">${QUALS.map(q => `<option${(Q[id] || defaultQual(f)) === q ? ' selected' : ''}>${q}</option>`).join('')}</select>
+    <textarea id="qtxt" style="margin-top:10px" placeholder="Note for the opinion (scope, assumptions, documents to request)"></textarea>
+    <div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="val">${S[id] === 'qualified' || S[id] === 'fixed' ? '✓ Validated' : 'Validate'}</button><button class="btn ghost" id="amend">Amend</button><button class="btn ghost" id="rej">Reject</button></div>
+    <p class="priv">Privileged legal opinion · law 71-1130, art. 66-5</p></div></div>`; };
+
+P.clients = () => head('Clients', 'Companies using Mouse. Independence is checked before any subscription.') + `<div class="card"><table><tr><th>Client</th><th>Financial year</th><th style="text-align:right">Gaps</th><th style="text-align:right">To review</th><th style="text-align:right">Qualified</th><th style="text-align:right">Fixed</th><th>Independence check</th></tr>
+  <tr class="click" data-go="#/review"><td><b>${D.company.name}</b> <span class="chip">fictitious</span></td><td>${D.company.fy}</td><td class="amt">${F.length}</td><td class="amt">${F.filter(f => S[f.id] === 'open' || S[f.id] === 'sent').length}</td><td class="amt">${F.filter(f => S[f.id] === 'qualified').length}</td><td class="amt">${F.filter(f => S[f.id] === 'fixed').length}</td><td><span class="st fixed">Not audited by KPMG</span></td></tr></table></div>`;
+
+P.plan = () => { const cols = [['open', 'New'], ['sent', 'With your lawyer'], ['qualified', 'Qualified'], ['fixed', 'Fixed']];
+  return head('Action plan', 'Every gap keeps a status until it is fixed. Nothing is left pending without a reason.') + `
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card kpi" style="border-left:5px solid var(--pink)"><p class="l">To repay before an audit</p><p class="v" style="color:var(--pink)">${eur(D.plan.repay)}</p><p class="n">VAT deducted in February 2027 without an invoice</p></div>
+    <div class="card kpi"><p class="l">EU purchases not self-assessed</p><p class="v">${(D.plan.not_self_assessed / 1e6).toFixed(1)} M€</p><p class="n">exposure to a fine of about ${eur(D.plan.fine)}</p></div>
+    <div class="card kpi" style="border-left:5px solid var(--green)"><p class="l">VAT you can recover</p><p class="v" style="color:var(--green)">${eur(D.plan.recover)}</p><p class="n">forgotten deductions, VAT declared twice</p></div>
+  </div>
+  <div class="kan">${cols.map(([k, l]) => { const items = F.filter(f => S[f.id] === k); return `<div class="col"><h4>${l}<span>${items.length}</span></h4>${items.map(f => `<div class="kc" data-go="#/gap/${f.id}"><b>${f.client_label}</b><span class="note" style="margin:0">${MONTH(f.period)}</span><div class="amt ${f.gap > 0 ? 'pos' : 'neg'}">${eur(f.gap, 1)}</div></div>`).join('')}</div>`; }).join('')}</div>`; };
+
+P.library = () => { const L = D.law_to_test;
+  return head('VAT test library', 'Each test is a sheet: data, rule, dated legal basis, correction route. A test runs for clients only once a VAT lawyer and a data analyst have signed it.') + `
+  <div class="alert"><div class="t"><b>Change detected:</b> ${L.text}, ${L.topic}. The AI has drafted a new test.</div><button class="btn" id="open">${lib.opened ? 'Hide the draft' : 'Open the AI draft'}</button></div>
+  ${lib.opened ? `<div class="grid g2" style="margin-bottom:16px"><div class="card"><p class="ct">AI draft · excerpt</p><p class="cs">Drafted in ${L.time} from the legal text and the data contract.</p><pre class="code">${L.code.replace(/</g, '&lt;')}</pre></div>
+    <div class="card"><p class="ct">Checks before signature</p>
+      <div class="steps"><div class="done"><i>✓</i>${L.cases} test cases written, ${L.cases} passed</div><div class="done"><i>✓</i>Found ${eur(L.found)} at the exact amount on a blind test, where the current engine was wrong</div>
+      <div class="done"><i>✓</i>3 legal uncertainties flagged by the AI for the lawyer to decide</div></div>
+      <div class="sig"><span>VAT lawyer</span>${lib.s1 ? '<span class="st fixed">Signed</span>' : '<button class="btn ghost" id="s1">Sign</button>'}</div>
+      <div class="sig"><span>Data analyst (code review)</span>${lib.s2 ? '<span class="st fixed">Signed</span>' : '<button class="btn ghost" id="s2">Sign</button>'}</div>
+      <div style="margin-top:16px">${lib.deployed ? '<span class="st qualified">Deployed in observation mode for the clients concerned</span>' : `<button class="btn" id="dep"${lib.s1 && lib.s2 ? '' : ' disabled'}>Deploy to the clients concerned</button>`}</div>
+      <p class="note">New tests start in observation mode; gaps are published once the rejection rate is under control.</p></div></div>` : ''}
+  <div class="card"><table><tr><th>Test</th><th>Check</th><th>Legal basis</th><th>Version</th><th>Status</th></tr>
+  ${D.tests.map(t => `<tr><td class="mono"><b>${t.id}</b></td><td>${t.name}</td><td style="font-size:13px;color:var(--mute)">${t.basis}</td><td class="mono" style="white-space:nowrap">${D.rules}</td><td><span class="st fixed">In force · signed</span></td></tr>`).join('')}</table></div>`; };
+
+let dossierStep = -1;
+P.dossier = () => { const steps = ['FEC checked against the format of LPF art. A.47 A-1 (DGFiP tester)', 'Flows ↔ return ↔ books reconciliations, 12 months', `Gaps and their status (${F.length})`, 'Index of supporting documents', 'References of the legal opinions issued'];
+  return head('Audit file', 'If an audit notice arrives, the starting file is ready in one click. It is an internal working document: your lawyer decides what is shared.') + `
+  <div class="card" style="max-width:760px"><button class="btn" id="gen"${dossierStep >= 0 && dossierStep < steps.length ? ' disabled' : ''}>${dossierStep >= steps.length ? 'Generate again' : 'Generate the audit file'}</button>
+  <div class="steps">${steps.map((s, i) => `<div class="${i < dossierStep ? 'done' : ''}"><i>${i < dossierStep ? '✓' : ''}</i>${s}</div>`).join('')}</div>
+  ${dossierStep >= steps.length ? `<div class="alert" style="margin:18px 0 0"><div class="t"><b>Audit file ready</b> · Acme Industrie SAS · FY 2026–2027</div><button class="btn ghost" id="dl">Download (demo)</button></div>` : ''}</div>`; };
+
+/* router */
+function route() {
+  const h = location.hash || (persona === 'client' ? '#/overview' : '#/review');
+  const [, page, arg] = h.split('/');
+  if (['overview', 'data', 'gaps', 'gap', 'plan', 'dossier'].includes(page) && persona !== 'client' && page !== 'dossier') { persona = 'client'; save(); }
+  if (['review', 'clients', 'library'].includes(page) && persona !== 'lawyer') { persona = 'lawyer'; save(); }
+  side();
+  const view = page === 'gap' ? P.gap(arg) : page === 'review' && arg ? P.reviewItem(arg) : (P[page] || P.overview)();
+  $('#main').innerHTML = view; window.scrollTo(0, 0);
+  bind(page, arg);
+}
+function bind(page, arg) {
+  document.querySelectorAll('[data-go]').forEach(e => e.onclick = () => { location.hash = e.dataset.go; });
+  if (page === 'overview' || !page) { chart('T02'); bind('chartonly'); document.querySelectorAll('[data-ser]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-ser]').forEach(x => x.classList.toggle('on', x === b)); chart(b.dataset.ser); bind('chartonly'); }); }
+  if (page === 'chartonly') document.querySelectorAll('#chart [data-go]').forEach(e => e.onclick = () => { location.hash = e.dataset.go; });
+  if (page === 'gaps') document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { gapFilter = b.dataset.f; route(); });
+  if (page === 'gap') {
+    const s = $('#send'); if (s) s.onclick = () => { S[arg] = 'sent'; save(); route(); toast('Sent to your KPMG lawyer'); };
+    const x = $('#fix'); if (x) x.onclick = () => { S[arg] = 'fixed'; save(); route(); toast('Marked as fixed'); };
+  }
+  if (page === 'review' && arg) {
+    $('#val').onclick = () => { Q[arg] = $('#qsel').value; S[arg] = S[arg] === 'fixed' ? 'fixed' : 'qualified'; save(); route(); toast('Qualification validated · the client sees “Qualified”'); };
+    $('#amend').onclick = () => toast('Draft opinion opened for amendment');
+    $('#rej').onclick = () => { S[arg] = 'fixed'; save(); route(); toast('Rejected: not a gap, documented and closed'); };
+  }
+  if (page === 'library') {
+    $('#open').onclick = () => { lib.opened = !lib.opened; save(); route(); };
+    const s1 = $('#s1'); if (s1) s1.onclick = () => { lib.s1 = true; save(); route(); toast('Signed by the VAT lawyer'); };
+    const s2 = $('#s2'); if (s2) s2.onclick = () => { lib.s2 = true; save(); route(); toast('Signed by the data analyst'); };
+    const d = $('#dep'); if (d) d.onclick = () => { lib.deployed = true; save(); route(); toast('Deployed in observation mode'); };
+  }
+  if (page === 'dossier') {
+    $('#gen').onclick = () => { dossierStep = 0; route(); const tick = () => { dossierStep++; route(); if (dossierStep < 5) setTimeout(tick, 650); }; setTimeout(tick, 500); };
+    const dl = $('#dl'); if (dl) dl.onclick = () => toast('Demo: no file is produced');
+  }
+}
+// hook used by video/record_app.py to drive the audit-file steps frame by frame
+window.__demo = { dossier(n) { dossierStep = n; route(); } };
+addEventListener('hashchange', route);
+addEventListener('resize', () => { if ($('#chart')) chart(document.querySelector('[data-ser].on')?.dataset.ser || 'T02'); });
+route();
+</script>
+</body>
+</html>
