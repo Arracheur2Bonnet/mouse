@@ -2,7 +2,7 @@
 
 Deck: `slides/index.html` (present in full screen with **F**; **N** shows the speaker notes and a timer). PDF copy: `slides/Mouse-slides.pdf`.
 
-**Format: under 3 minutes of slides + a 2-minute demo video.** We present **8 slides**; slide 4 plays the video (its voice-over is pre-recorded, see `video/VIDEO-SCRIPT.md`). Then slide 9 ("Thank you — Questions?"). The appendix (A1 to A8) comes after it and is only opened if a juror asks; its index slide is clickable.
+**Format: under 3 minutes of slides + a 2-minute demo video.** We present **8 slides**; slide 4 plays the video, a silent recording of the Mouse interface prototype; Alexandre talks over it (text below and in `video/VIDEO-SCRIPT.md`). Then slide 9 ("Thank you — Questions?"). The appendix (A1 to A8) comes after it and is only opened if a juror asks; its index slide is clickable.
 
 Five people speak, with four hand-overs; Alexandre only introduces the video. **Mizaan** runs the clicker and takes data questions in the Q&A. The split is a proposal: change speakers freely, the text does not depend on it.
 
@@ -51,12 +51,54 @@ Timing: 316 spoken words on the slides (about 2 min 40) + the 2:00 video = about
 
 **Don't say:** "Mouse tells you if you are compliant." It never says "compliant" or "low risk"; it shows what was tested.
 
-### Slide 4 · Demo video — Alexandre introduces it (0:55–3:00)
-**Say:** Here is Mouse on Acme, a fictitious company with files in the real formats. *(Click: the video plays for 2:00 with its own voice-over. Do not talk over it.)*
+### Slide 4 · Demo video — Alexandre (0:55–3:00)
+**Say, before the click:** Here is Mouse on Acme, a fictitious company with files in the real formats.
 
-**The point:** the jury sees Mouse working on a whole year of a company's data: the mirror return finds a 182,000 € gap, the client and lawyer views split facts from legal qualification, the findings go both ways (to repay, to recover), the AI turns a legal text into a test, and the prototype really runs.
+*(Click or press → once: the video starts. It is silent, so Alexandre talks over it, following the visual cue of each scene. If he is a few seconds early or late, that is fine; the cues keep him on track.)*
 
-**The video's script, scene by scene:** `video/VIDEO-SCRIPT.md`.
+#### 0:00–0:14 · Title card, then "Data sources"
+*Cue: the MOUSE title card, then the screen with the file counts and green ticks.*
+
+> This is Mouse, a module of KPMG Digital Gateway. Acme, a fictitious manufacturer, has connected its files in the real formats: two thousand six hundred e-invoices, its accounting file and its twelve VAT returns, all checked.
+
+#### 0:14–0:30 · Overview and the monthly chart
+*Cue: the overview with the chart; the cursor goes to the pink February bar.*
+
+> Every month, Mouse rebuilds the VAT return the administration can rebuild from the invoices, and compares it with what Acme filed and booked. February stands out: one hundred and eighty-two thousand euros deducted, with no invoice behind it.
+
+#### 0:30–0:47 · The gap, client view
+*Cue: the big "+182,000 €" with the three figures; the cursor clicks "Send to my KPMG lawyer".*
+
+> The client sees only the gap: the figures and the missing documents, no legal label. One click, and it goes to its KPMG lawyer.
+
+#### 0:47–1:08 · The lawyer view
+*Cue: the switch to "KPMG lawyer view", the review queue, then the gap with its rule, legal basis and qualification form; the cursor clicks "Validate".*
+
+> The lawyer sees the rule and its version, the documents and the dated legal basis. The lawyer qualifies it, a deduction without an invoice, to be repaid with interest, and validates. The client sees the new status.
+
+#### 1:08–1:22 · Action plan
+*Cue: back to the client view, the "Action plan" with three amounts and the status columns.*
+
+> Over the year, the action plan shows one hundred and eighty-two thousand euros to repay, two point one million of EU purchases never self-assessed, and nine thousand and ninety euros Acme can recover. Each gap keeps its status until it is fixed.
+
+#### 1:22–1:44 · VAT test library
+*Cue: the lawyer view again, "VAT test library", the "Change detected" banner, the AI draft with code, then the two signatures and "Deploy".*
+
+> When the law changes, the AI drafts the new test. On a real VAT rule, it took two minutes, passed twelve test cases, and found to the euro an anomaly our own engine had got wrong. A lawyer and a data analyst sign it, then it is deployed.
+
+#### 1:44–1:53 · Audit file
+*Cue: "Audit file", the cursor clicks "Generate the audit file", the steps tick one by one.*
+
+> And if an audit notice arrives, the audit file is ready in one click.
+
+#### 1:53–2:00 · End card
+*Cue: the MOUSE end card with the repository link.*
+
+> Every figure you saw comes from our prototype. Mouse: audit-ready by design.
+
+**The point:** the jury sees Mouse as a product KPMG can sell: a client view that shows facts, a lawyer view that qualifies and signs, a test library that follows the law, and an audit file in one click. Every figure on screen comes from the prototype.
+
+**If asked "does this interface exist?":** it is a clickable prototype (`app/index.html`, in the repository). Its figures come from the real engine; the screens and the workflow are not built yet. The engine and the 11 tests are what runs today.
 
 **Background for questions on the demo** (the presenters should know this, the video only shows it):
 
