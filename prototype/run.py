@@ -23,12 +23,30 @@ def py(*args):
     subprocess.run([sys.executable, *args], cwd=HERE, env=ENV, check=True)
 
 
+def evaluate_en():
+    """Runs the frozen evaluate.py and prints its summary in English (display only; the computation is untouched)."""
+    sys.path.insert(0, str(HERE))
+    from report import MODE_EN
+    out = subprocess.run([sys.executable, "evaluate.py"], cwd=HERE, env=ENV, check=True, capture_output=True, text=True, encoding="utf-8").stdout
+    names = sorted(MODE_EN, key=len, reverse=True)
+    for line in out.splitlines():
+        for fr in names:                       # evaluate.py truncates long names to 40 characters
+            if line.startswith(fr[:40]):
+                name = "Naive (no VAT rules)" if fr.startswith("Naïf") else MODE_EN[fr]
+                line = f"{name:<40}" + line[40:]
+                break
+        for a, b in (("rappel", "recall"), ("précision", "precision"), ("publiés", "published"), ("manquées", "missed"),
+                     ("VP", "TP"), ("FP", "FP")):
+            line = line.replace(a, b)
+        print(line)
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "evaluate"
     if cmd in ("evaluate", "all"):
         if cmd == "all" or not (HERE / "out" / "data" / "anomalies.json").exists():
             py("generate.py")
-        py("evaluate.py")
+        evaluate_en()
     if cmd == "all":
         py("robustness.py")
     if cmd in ("blind", "all"):

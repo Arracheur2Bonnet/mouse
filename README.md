@@ -52,6 +52,7 @@ Optional:
 
 | Path | Content |
 |---|---|
+| [`video/VIDEO-SCRIPT.md`](video/VIDEO-SCRIPT.md) | Script of the 2-minute demo video, scene by scene, with the voice-over |
 | [`slides/PITCH.md`](slides/PITCH.md) | The 5-minute pitch script (who says what, slide by slide) and answers to likely questions |
 | [`MOUSE-project.md`](MOUSE-project.md) | The full project: problem, solution, data, architecture, evaluation, business, ethics, roadmap |
 | [`slides/`](slides/) | The pitch deck: [`index.html`](slides/index.html) (open in a browser, F for full screen) and [`Mouse-slides.pdf`](slides/Mouse-slides.pdf). Built from the sources in the same folder (`python slides/assemble.py && python slides/build.py --pdf`) |

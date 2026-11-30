@@ -2,11 +2,11 @@
 
 Deck: `slides/index.html` (present in full screen with **F**; **N** shows the speaker notes and a timer). PDF copy: `slides/Mouse-slides.pdf`.
 
-We present **11 slides**, then slide 12 ("Thank you — Questions?"). The appendix (A1 to A8) comes after it and is only opened if a juror asks; its index slide is clickable.
+**Format: under 3 minutes of slides + a 2-minute demo video.** We present **8 slides**; slide 4 plays the video (its voice-over is pre-recorded, see `video/VIDEO-SCRIPT.md`). Then slide 9 ("Thank you — Questions?"). The appendix (A1 to A8) comes after it and is only opened if a juror asks; its index slide is clickable.
 
-Five people speak, with four hand-overs. **Mizaan** runs the clicker and takes data questions in the Q&A. The split is a proposal: change speakers freely, the text does not depend on it.
+Five people speak, with four hand-overs; Alexandre only introduces the video. **Mizaan** runs the clicker and takes data questions in the Q&A. The split is a proposal: change speakers freely, the text does not depend on it.
 
-Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 25 seconds for the demo pauses.
+Timing: 316 spoken words on the slides (about 2 min 40) + the 2:00 video = about 4 min 40, which leaves a little margin under 5 minutes.
 
 **How to use this file.** For each slide you get:
 - **Say**: the script, as it is in the speaker notes.
@@ -23,8 +23,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **The point:** a name and a promise, "audit-ready by design". Nothing else; the problem comes next.
 
-### Slide 2 · The administration receives your invoices — Nawfel (0:05–0:35)
-**Say:** Since September, large and mid-sized French companies send their invoices through approved platforms, and every company receives them that way. So the tax administration now sees VAT data almost in real time. And it already uses data to choose its targets: in 2024, fifty-six percent of company tax audits were selected with AI and data-mining. Yet most companies still check their VAT once a year, by hand.
+### Slide 2 · The administration receives your invoices — Nawfel (0:05–0:30)
+**Say:** Since September, French companies exchange their invoices through approved platforms, so the tax administration sees VAT data almost in real time. And it already chooses whom to audit with data: fifty-six percent of company audits in 2024. Yet most companies still check their VAT once a year, by hand.
 
 **The point:** the administration now sees the company's VAT data continuously; the company still looks at it once a year. That asymmetry is the problem.
 
@@ -37,8 +37,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "Mouse predicts audits" or "we reverse-engineer the administration's algorithm". We do neither.
 
-### Slide 3 · Mouse rebuilds the VAT return — Nawfel (0:35–1:05)
-**Say:** Our insight: you don't need to guess the administration's algorithm. From your own e-invoices, you can rebuild the VAT return the administration can rebuild, and compare it with what you filed and what you booked. That's Mouse, a module for KPMG Digital Gateway. It anticipates the gaps, explains each one, and a KPMG lawyer signs the fix.
+### Slide 3 · Mouse rebuilds the VAT return — Nawfel (0:30–0:55)
+**Say:** Our insight: don't guess the administration's algorithm. Rebuild, from your own e-invoices, the VAT return it can rebuild, and compare it with what you filed and what you booked. That's Mouse, a KPMG Digital Gateway module: it finds each gap, explains it, and a KPMG lawyer signs the fix.
 
 **The point:** Mouse recalculates what the administration can already recalculate (the "mirror" VAT return) and compares three sources: invoices, VAT return, accounts. Every gap between them is something the administration could see too.
 
@@ -51,9 +51,16 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "Mouse tells you if you are compliant." It never says "compliant" or "low risk"; it shows what was tested.
 
-### Slide 4 · Demo: February — Alexandre (1:05–1:30)
-**Say:** Let's look at Acme: a fictitious company, but files in the real formats. Mouse rebuilds the deductible VAT for every month. In February, the filed return deducts 182,000 euros more than the invoices and the books support. Every other bar is a known anomaly, traced to its invoices.
+### Slide 4 · Demo video — Alexandre introduces it (0:55–3:00)
+**Say:** Here is Mouse on Acme, a fictitious company with files in the real formats. *(Click: the video plays for 2:00 with its own voice-over. Do not talk over it.)*
 
+**The point:** the jury sees Mouse working on a whole year of a company's data: the mirror return finds a 182,000 € gap, the client and lawyer views split facts from legal qualification, the findings go both ways (to repay, to recover), the AI turns a legal text into a test, and the prototype really runs.
+
+**The video's script, scene by scene:** `video/VIDEO-SCRIPT.md`.
+
+**Background for questions on the demo** (the presenters should know this, the video only shows it):
+
+#### Mirror return and February
 **The point:** the mirror return finds a big, concrete gap that a human would only find by chance: 182,000 € of VAT deducted in February with no invoice behind it.
 
 **Background** (§4 example, §9):
@@ -64,9 +71,7 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "Acme is a real client" or "we used client data". Everything is fictitious; no client data is used.
 
-### Slide 5 · Demo: client and lawyer — Alexandre (1:30–1:50)
-**Say:** The client only sees the data gap: no legal label, no risk score. One click, and the lawyer sees the rule, the sources and the legal basis, and qualifies it. That part is a privileged legal opinion.
-
+#### Client view and lawyer view
 **The point:** two views of the same gap. The client gets facts; the legal qualification stays with the KPMG lawyer and is a privileged opinion.
 
 **Background** (§4, §14):
@@ -77,9 +82,7 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "Mouse automatically qualifies the gap" or "the AI decides". The lawyer decides.
 
-### Slide 6 · Demo: three findings — Alexandre (1:50–2:10)
-**Say:** Over one year at Acme: 182,000 euros to repay, 2.1 million of EU purchases never self-assessed, and 9,090 euros of VAT Acme can get back. Each gap keeps a status until it's fixed.
-
+#### Three findings
 **The point:** Mouse finds money in both directions: VAT to repay before an audit finds it, a fine to avoid, and VAT the company can recover.
 
 **Background** (§4, §10):
@@ -89,9 +92,7 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "Mouse avoids the 40 % penalty." That penalty only applies to deliberate failures; it is not a selling point.
 
-### Slide 7 · Demo: law to test — Alexandre (2:10–2:35)
-**Say:** When the law changes, the AI drafts the new test. We tried it on a real VAT rule: two minutes, and it caught, to the euro, an anomaly our own engine had got wrong. A lawyer and a data analyst sign it before it runs. We repeated it on ten more rules: ten out of ten.
-
+#### Law to test
 **The point:** this is the innovation. A lawyer's knowledge becomes a test that runs continuously for every client, and the AI makes that fast. One lawyer hour becomes a check applied to hundreds of companies.
 
 **Background** (§5):
@@ -103,8 +104,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "the AI writes the law" or "no human in the loop".
 
-### Slide 8 · Tested on our data, then blind — Paul-Élie (2:35–3:15)
-**Say:** The prototype runs. On our own test set, it finds all fifteen anomalies, with no false alarm. A classic review, books against returns, misses seven. Without our VAT rules, you'd get 154 false alarms. But we wrote that test set ourselves. So we froze the engine and had independent AI agents write blind tests, with no access to our code. First version: four out of ten. We analysed every miss, fixed the engine, froze it again, and a new blind test gave nine out of twelve.
+### Slide 5 · Tested on our data, then blind — Paul-Élie (3:00–3:35)
+**Say:** What you just saw runs. On our own test set, Mouse finds all fifteen anomalies with no false alarm; a classic review misses seven. But we wrote that set ourselves. So we froze the engine and had independent AI agents write blind tests, with no access to our code. First version: four out of ten. We fixed every miss, froze it again: nine out of twelve on a new blind test.
 
 **The point:** it is real and measured honestly. We say ourselves that 15/15 on our own data proves little, which is why we ran blind tests we did not write.
 
@@ -117,8 +118,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "100 % accuracy" or "tested by independent reviewers" (they were independent AI agents, say so).
 
-### Slide 9 · Value — Bryan (3:15–3:45)
-**Say:** For the client, a Check costs 12,500 euros. On Acme, it returns about 2.8 times its price: VAT recovered, interest avoided, time saved. For KPMG, subscriptions from 15 to 70 thousand euros a year, a gross margin around 80 percent, and break-even in year two. And what a software vendor can't copy: a VAT test library signed by KPMG lawyers.
+### Slide 6 · Value — Bryan (3:35–4:00)
+**Say:** For the client, a 12,500-euro Check returns about 2.8 times its price on Acme. For KPMG, subscriptions from 15 to 70 thousand euros a year, around 80 percent gross margin, and break-even in year two. And the asset a software vendor can't copy: a VAT test library signed by KPMG lawyers.
 
 **The point:** it pays for the client and for KPMG, and the lasting advantage is the lawyers' test library, not the software.
 
@@ -131,8 +132,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** "we guarantee savings" or "fees as a percentage of VAT recovered" (contingency fees are banned).
 
-### Slide 10 · What Mouse will never do — Julien (3:45–4:10)
-**Say:** Three things Mouse will never do. Train on client data. Predict an audit, or call a company compliant: it shows what was tested, and what wasn't. And qualify a gap without a KPMG lawyer. It's also never sold to public-interest entities audited by KPMG.
+### Slide 7 · What Mouse will never do — Julien (4:00–4:20)
+**Say:** Mouse will never train on client data, never predict an audit or call a company compliant, and never qualify a gap without a KPMG lawyer. And it's not sold to public-interest entities audited by KPMG.
 
 **The point:** the limits are design choices that protect the client and KPMG. They answer the jury's ethics questions before they are asked.
 
@@ -145,8 +146,8 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 
 **Don't say:** anything that sounds like helping a company avoid an audit. Mouse is about compliance and preparation.
 
-### Slide 11 · Our ask and next steps — Julien (4:10–4:35)
-**Say:** Our ask: a beta with three of your e-invoicing clients, from the second quarter of 2027. Before that, your lawyers review our test sheets, and we time a real VAT review with your team. Everything we showed runs, and it's all on our GitHub. Mouse: audit-ready by design. Thank you.
+### Slide 8 · Our ask and next steps — Julien (4:20–4:40)
+**Say:** Our ask: a beta with three of your e-invoicing clients from the second quarter of 2027, starting with your lawyers reviewing our test sheets. It all runs, and it's on our GitHub. Mouse: audit-ready by design. Thank you.
 
 **The point:** a concrete, small next step the sponsor can say yes to, and proof that the work is real.
 
@@ -155,10 +156,10 @@ Script: 547 words, about 4 min 15 at a normal speaking pace, which leaves about 
 - Next steps on the slide: lawyers review and sign the 11 test sheets; time a real manual VAT review with the team; 3 to 5 interviews with client finance teams; 300 real expense labels tagged by two lawyers; the law-to-test chain on 10 raw legal texts with cases written by lawyers; engine V0.2 and a new blind test.
 - The repository: github.com/Arracheur2Bonnet/mouse. `python prototype/run.py evaluate` runs the reference test in about a second.
 
-### Slide 12 · Thank you — Questions?
+### Slide 9 · Thank you — Questions?
 Stay on this slide for the Q&A. Jump to the appendix only when a question calls for it.
 
-**If you run long in rehearsal:** cut "We repeated it on ten more rules" (slide 7), then the last sentence of slide 9.
+**If you run long in rehearsal:** cut the last sentence of slide 6 (the test library), then "starting with your lawyers reviewing our test sheets" on slide 8. Never cut the video.
 
 **Three numbers to remember:** 9 of 12 on the blind test · a Check worth about 2.8 times its price · KPMG break-even in year 2.
 
@@ -229,7 +230,7 @@ One lawyer in charge per tax, a review at each finance act, a double signature b
 If fewer than 70 % of gaps are judged relevant in the beta, if review takes more than 20 minutes per gap, or if fewer than 2 pilot clients will pay. → *A6*
 
 **"Why not a software vendor?"**
-A vendor can copy the interface, not a test library written and signed by lawyers. → *slide 9*
+A vendor can copy the interface, not a test library written and signed by lawyers. → *slide 6*
 
 ### Data and product
 
@@ -246,6 +247,7 @@ Each gap carries its documents, entry number, validation date, the VAT return li
 
 ## Technical plan B
 - The PDF (`slides/Mouse-slides.pdf`) if the browser fails.
+- The demo video as a separate MP4 next to the deck, if it does not play inside the slide.
 - The prototype can be run live during the Q&A: `python prototype/run.py evaluate` takes about one second, with no setup.
 
 ## Rehearsals

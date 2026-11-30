@@ -1,0 +1,107 @@
+<!-- Demo scenes taken out of the deck: source material for the 2-minute demo video (see video/VIDEO-SCRIPT.md).
+     They use the CSS in _slides.html. -->
+<!-- ═══════════════ 4 · DEMO — MIRROR RETURN ═══════════════ -->
+<section class="slide t-white" id="s6" data-title="Demo · February" data-time="1:05–1:30" data-repo="prototype/out/REPORT.md"
+  data-notes="Alexandre · 48 words. Let's look at Acme: a fictitious company, but files in the real formats. Mouse rebuilds the deductible VAT for every month. In February, the filed return deducts 182,000 euros more than the invoices and the books support. Every other bar is a known anomaly, traced to its invoices.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: Acme, a fictitious company in real file formats</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>In February, Acme deducted VAT <em>with no invoice behind it</em></h2>
+  <div class="abs chart">
+    <p class="axis">Deductible VAT: filed return minus mirror return, per month</p>
+    <div class="zero"></div>
+    <!-- échelle : 290 px = 182 000 € -->
+    <div class="col" style="left:0"><div class="bar dn" style="top:360px;height:134px;--k:0"></div><p class="an" style="top:500px">A09</p><p class="mo">Sep</p></div>
+    <div class="col" style="left:98px"><div class="bar up" style="top:345px;height:15px;--k:1"></div><p class="an" style="top:314px">A08·A15</p><p class="mo">Oct</p></div>
+    <div class="col" style="left:196px"><p class="mo">Nov</p></div>
+    <div class="col" style="left:294px"><div class="bar dn" style="top:360px;height:145px;--k:3"></div><p class="an" style="top:511px">A09·A15</p><p class="mo">Dec</p></div>
+    <div class="col" style="left:392px"><p class="mo">Jan</p></div>
+    <div class="col" style="left:490px"><div class="bar up hot" style="top:70px;height:290px;--k:5"></div><p class="mo" style="color:var(--pink);font-weight:800">Feb</p></div>
+    <div class="col" style="left:588px"><div class="bar dn" style="top:360px;height:131px;--k:6"></div><p class="an" style="top:497px">A09·A05</p><p class="mo">Mar</p></div>
+    <div class="col" style="left:686px"><div class="bar dn" style="top:360px;height:5px;--k:7"></div><p class="an" style="top:372px">A06</p><p class="mo">Apr</p></div>
+    <div class="col" style="left:784px"><div class="bar dn" style="top:360px;height:4px;--k:8"></div><p class="an" style="top:372px">A07</p><p class="mo">May</p></div>
+    <div class="col" style="left:882px"><div class="bar dn" style="top:360px;height:134px;--k:9"></div><p class="an" style="top:500px">A09</p><p class="mo">Jun</p></div>
+    <div class="col" style="left:980px"><div class="bar dn" style="top:360px;height:4px;--k:10"></div><p class="an" style="top:372px">A11</p><p class="mo">Jul</p></div>
+    <div class="col" style="left:1078px"><div class="bar dn" style="top:360px;height:134px;--k:11"></div><p class="an" style="top:500px">A09</p><p class="mo">Aug</p></div>
+    <p class="feb" data-a="pop" style="--d:1500;left:590px;top:56px">+182,000 €</p>
+  </div>
+  <div class="abs sweep"></div>
+  <div class="abs fig">
+    <p class="kicker" data-a="rise" style="--d:400">Deductible VAT, February 2027</p>
+    <div class="row" data-a="rise" style="--d:600"><span>Filed return</span><b>371,977 €</b></div>
+    <div class="row" data-a="rise" style="--d:750"><span>Mirror return</span><b>189,977 €</b></div>
+    <div class="row gap" data-a="rise" style="--d:900"><span>Gap</span><b data-count="182000" data-sep data-pre="+" data-suf=" €">+182,000 €</b></div>
+    <span class="ok" data-a="rise" style="--d:1100">Rules on when VAT is due and on supplier coverage applied</span>
+    <p class="small" data-a="fade" style="--d:1300">14,618 FEC lines, 2,609 e-invoices, 12 returns. The other bars are known anomalies.</p>
+  </div>
+  <div class="abs det" style="left:470px;top:509px"><canvas class="px" data-px="detective" data-anim="found" style="width:150px"></canvas></div>
+  <p class="bubble r" data-a="pop" style="--d:1800;left:150px;top:445px">February?!</p>
+</section>
+
+<!-- ═══════════════ 5 · DEMO — CLIENT / LAWYER ═══════════════ -->
+<section class="slide t-white" id="s7" data-title="Demo · client and lawyer" data-time="1:30–1:50"
+  data-notes="Alexandre · 37 words. The client only sees the data gap: no legal label, no risk score. One click, and the lawyer sees the rule, the sources and the legal basis, and qualifies it. That part is a privileged legal opinion.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: the same gap, seen by two people</p>
+  <p class="status scr" data-a="fade"><i></i>scripted screens, computed figures</p>
+  <h2 class="abs h-l ttl" data-split>The client sees the gap, <em>the lawyer qualifies it</em></h2>
+  <div class="abs fr" style="left:120px;--d:200" data-a="rise">
+    <div class="tb"><span>Mouse · Acme</span><span class="tg">CLIENT</span></div>
+    <div class="in">
+      <p class="kicker" style="margin-bottom:8px">Your gaps this month</p>
+      <div class="ln g"><span>Deductible VAT, Feb 2027</span><b>+182,000 €</b></div>
+      <div class="ln"><span>Invoices found in the flows</span><b>none</b></div>
+      <div class="ln"><span>Entries found in the books</span><b>none</b></div>
+      <span class="pill">Status: with your KPMG lawyer</span>
+      <p class="nolab">No legal qualification on the client side.</p>
+    </div>
+  </div>
+  <canvas class="abs px cur" data-px="arrow" style="width:40px"></canvas>
+  <div class="abs fr" style="left:1040px;--d:2000" data-a="right">
+    <div class="tb"><span>Mouse · lawyer workspace</span><span class="tg">KPMG LAWYER</span></div>
+    <div class="in">
+      <div class="kv">
+        <span>Rule</span><b>T02, version <span class="mono" style="font-size:25px;color:var(--navy);padding:0">2027.01-v0.1</span></b>
+        <span>Sources</span><div>no invoice in the flows, no entry in the books</div>
+        <span>Legal basis</span><b>CIBS L. 221-2 and L. 222-2 (former CGI art. 271)</b>
+        <span>Qualification</span><div>deduction without invoice: repay with interest</div>
+      </div>
+      <div class="btns"><span>Validate</span><span>Amend</span><span>Reject</span></div>
+      <p class="priv">Privileged consultation (law 71-1130, art. 66-5)</p>
+    </div>
+  </div>
+  <div class="abs det" style="left:885px;top:560px"><canvas class="px" data-px="detective" data-anim="point" style="width:130px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 6 · DEMO — FINDINGS ═══════════════ -->
+<section class="slide t-white" id="s8" data-title="Demo · findings" data-time="1:50–2:10" data-repo="business/BUSINESS-CASE.md"
+  data-notes="Alexandre · 33 words. Over one year at Acme: 182,000 euros to repay, 2.1 million of EU purchases never self-assessed, and 9,090 euros of VAT Acme can get back. Each gap keeps a status until it's fixed.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: Acme, fiscal year 2026–2027</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>Three findings at Acme, <em>each with a next step</em></h2>
+  <div class="abs cards">
+    <div class="card hot" data-a="rise" style="--d:300"><canvas class="px" data-px="icon" data-icon="warn" style="width:64px"></canvas><p class="num-xl" data-count="182000" data-sep data-suf=" €">182,000 €</p><h3>deducted without an invoice</h3><p>to repay before an audit</p></div>
+    <div class="card" data-a="rise" style="--d:450"><canvas class="px" data-px="icon" data-icon="doc" style="width:64px"></canvas><p class="num-xl" data-count="2.1" data-dec="1" data-suf=" M€">2.1 M€</p><h3>of EU purchases not self-assessed</h3><p>fine of about 21,000 €</p></div>
+    <div class="card good" data-a="rise" style="--d:600"><canvas class="px" data-px="icon" data-icon="check" style="width:64px"></canvas><p class="num-xl" data-count="9090" data-sep data-suf=" €">9,090 €</p><h3>of VAT Acme can recover</h3><p>forgotten deductions, VAT declared twice</p></div>
+  </div>
+  <div class="abs flow" data-a="rise" style="--d:1000"><span style="--k:0">To review</span><i></i><span style="--k:1">Qualified</span><i></i><span style="--k:2">Fixed</span><em>Each gap keeps a status until it is fixed.</em></div>
+  <div class="abs det" style="left:1680px;top:723px"><canvas class="px" data-px="detective" data-anim="clipboard" style="width:120px"></canvas></div>
+</section>
+
+<!-- ═══════════════ 7 · DEMO — LAW TO TEST ═══════════════ -->
+<section class="slide t-white" id="s9" data-title="Demo · law to test" data-time="2:10–2:35" data-repo="prototype/law_to_test/"
+  data-notes="Alexandre · 56 words. When the law changes, the AI drafts the new test. We tried it on a real VAT rule: two minutes, and it caught, to the euro, an anomaly our own engine had got wrong. A lawyer and a data analyst sign it before it runs. We repeated it on ten more rules: ten out of ten.">
+  <p class="abs kicker kick-top" data-a="fade">Demo: a real VAT rule</p>
+  <p class="status" data-a="fade"><i></i>computed by the prototype</p>
+  <h2 class="abs h-l ttl" data-split>When a VAT rule changes, <em>the AI drafts the test</em></h2>
+  <div class="abs steps">
+    <div class="card st" style="--k:0"><span class="k">1 · The law</span><h3>CGI art. 269-2 d</h3><p>when VAT on purchases from other EU countries becomes due</p></div>
+    <div class="card st" style="--k:1"><span class="k">2 · The AI</span><h3>writes the test</h3><p class="num-xl" data-count="132" data-clock>2 min 12 s</p></div>
+    <div class="card st" style="--k:2"><span class="k">3 · Two signatures</span><h3>VAT lawyer and data analyst</h3><p>The test runs for clients only once both have signed.</p></div>
+    <div class="card st hot" style="--k:3"><span class="k">4 · The result</span><h3>finds the exact amount that our engine had wrong</h3><p class="num-xl">−7,700 €</p></div>
+  </div>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:498px"></canvas>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:932px"></canvas>
+  <canvas class="abs px lk" data-px="pipe" data-w="14" style="left:1366px"></canvas>
+  <div class="abs band" data-a="wipe" style="--d:3000">Repeated on 10 other real rules, with test cases written beforehand: <b>10 of 10 rules, 44 of 44 cases.</b></div>
+  <div class="abs det walk" style="left:150px;top:194px"><canvas class="px" data-px="detective" data-anim="carry" style="width:110px"></canvas></div>
+</section>
+
